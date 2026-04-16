@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Field Notes">
+<meta name="theme-color" content="#141410">
+<title>Field Notes</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#141410;--surface:#1d1d17;--card:#242420;--card-h:#2b2b25;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.04);
+  --text:#e8e0d0;--muted:#7a7264;--dim:#3e3c36;
+  --gold:#c4a85a;--green:#7db87a;--red:#e07878;--blue:#7da8c4;
+  --sat: env(safe-area-inset-top);
+  --sab: env(safe-area-inset-bottom);
+  --sal: env(safe-area-inset-left);
+  --sar: env(safe-area-inset-right);
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow:hidden;}
+body{display:flex;flex-direction:column;}
+
+/* STATUS BAR SPACER */
+.status-bar{height:env(safe-area-inset-top);background:var(--bg);flex-shrink:0;}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px 10px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;letter-spacing:0.02em;}
+.header-date{font-size:11px;color:var(--muted);letter-spacing:0.05em;text-align:right;line-height:1.4;}
+
+/* SCROLL AREA */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 0 12px;}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;border-top:1px solid var(--border);background:rgba(20,20,16,0.95);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:0 0 env(safe-area-inset-bottom);flex-shrink:0;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:10px 4px 8px;cursor:pointer;border:none;background:none;color:var(--muted);transition:color 0.15s;}
+.nav-btn.active{color:var(--gold);}
+.nav-icon{font-size:18px;line-height:1;}
+.nav-label{font-size:10px;letter-spacing:0.04em;}
+
+/* FAB */
+.fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 72px);
+  width:54px;height:54px;border-radius:50%;background:var(--gold);
+  color:#141410;border:none;font-size:26px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(196,168,90,0.3);z-index:50;transition:transform 0.15s;}
+.fab:active{transform:scale(0.93);}
+
+/* AI BAR */
+.ai-bar{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);
+  background:rgba(12,12,10,0.5);flex-shrink:0;}
+.ai-btn{flex:1;padding:9px 8px;border-radius:8px;border:1px solid rgba(196,168,90,0.2);
+  background:rgba(196,168,90,0.05);color:var(--gold);font-family:'DM Sans',sans-serif;
+  font-size:12px;cursor:pointer;transition:all 0.15s;letter-spacing:0.02em;}
+.ai-btn:active{background:rgba(196,168,90,0.12);}
+.ai-btn:disabled{opacity:0.35;cursor:default;}
+
+/* AI MESSAGE */
+.ai-panel{margin:0 16px 4px;padding:16px;background:rgba(196,168,90,0.06);
+  border:1px solid rgba(196,168,90,0.15);border-radius:12px;position:relative;}
+.ai-panel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.ai-type{font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--gold);opacity:0.75;}
+.ai-actions{display:flex;gap:8px;align-items:center;}
+.speak-btn{background:none;border:1px solid rgba(196,168,90,0.3);border-radius:6px;
+  padding:3px 9px;color:var(--gold);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.speak-btn.speaking{background:rgba(196,168,90,0.15);}
+.ai-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;padding:0 0 0 4px;line-height:1;}
+.ai-text{font-family:'Cormorant Garamond',serif;font-size:15px;line-height:1.75;
+  color:rgba(232,224,208,0.9);font-style:italic;}
+.ai-loading{display:flex;align-items:center;gap:10px;padding:12px 16px;color:var(--muted);font-size:13px;}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 1.2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:0.25;transform:scale(0.7);}50%{opacity:1;transform:scale(1.1);}}
+
+/* CONTENT PADDING */
+.content{padding:14px 16px 80px;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.stat{background:var(--card);border:1px solid var(--border2);border-radius:10px;
+  padding:10px 8px;text-align:center;}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;line-height:1;}
+.stat-l{font-size:10px;color:var(--muted);margin-top:1px;letter-spacing:0.04em;}
+
+/* SECTION LABEL */
+.section-label{display:flex;align-items:center;gap:8px;margin:14px 0 7px;}
+.sl-text{font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--dim);}
+.sl-count{font-size:10px;color:var(--dim);}
+.sl-line{flex:1;height:1px;background:var(--border2);}
+
+/* TASK CARD */
+.task{display:flex;align-items:flex-start;gap:10px;background:var(--card);
+  border:1px solid var(--border2);border-left:3px solid transparent;border-radius:10px;
+  padding:12px 14px;margin-bottom:8px;transition:background 0.15s;
+  -webkit-user-select:none;user-select:none;}
+.task:active{background:var(--card-h);}
+.task.done{opacity:0.38;}
+.check-wrap{flex-shrink:0;margin-top:1px;padding:3px;}
+.check{width:19px;height:19px;border-radius:50%;border:2px solid var(--dim);background:none;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s;color:var(--bg);font-size:10px;font-weight:700;}
+.check.done{background:var(--green);border-color:var(--green);}
+.task-body{flex:1;min-width:0;}
+.task-title{font-size:14px;font-weight:500;color:var(--text);line-height:1.35;}
+.task-title.done{text-decoration:line-through;}
+.task-notes{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.task-meta{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap;}
+.domain-pill{font-size:10.5px;padding:2px 9px;border-radius:10px;}
+.due-label{font-size:11px;color:var(--muted);}
+.due-overdue{color:var(--red);}
+.due-today{color:var(--gold);}
+.pri-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:6px;}
+.task-edit{padding:4px 8px;background:none;border:none;cursor:pointer;
+  color:var(--dim);font-size:16px;flex-shrink:0;margin-top:-2px;}
+
+/* DOMAIN FILTER */
+.domain-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:2px;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.domain-filters::-webkit-scrollbar{display:none;}
+.df-btn{padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:none;
+  color:var(--muted);font-size:11.5px;font-family:'DM Sans',sans-serif;cursor:pointer;
+  white-space:nowrap;transition:all 0.15s;flex-shrink:0;}
+.df-btn.active{color:var(--text);border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px;color:var(--dim);}
+.empty-icon{font-size:32px;margin-bottom:10px;opacity:0.4;}
+.empty-text{font-size:13px;line-height:1.6;}
+
+/* MODAL OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:100;
+  display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.2s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* SHEET (slide-up form) */
+.sheet{background:var(--surface);border-radius:18px 18px 0 0;padding:0 0 env(safe-area-inset-bottom);
+  width:100%;max-height:90vh;overflow-y:auto;animation:slideUp 0.25s cubic-bezier(0.32,0.72,0,1);}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.sheet-handle{width:36px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;
+  margin:12px auto 16px;}
+.sheet-inner{padding:0 20px 24px;}
+.sheet-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;margin-bottom:18px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:0.1em;
+  color:var(--muted);margin-bottom:5px;}
+.field input,.field select,.field textarea{width:100%;background:var(--card);
+  border:1px solid var(--border);color:var(--text);padding:11px 13px;border-radius:9px;
+  font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border 0.15s;
+  -webkit-appearance:none;appearance:none;}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7264' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:36px;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(196,168,90,0.4);}
+.field select option{background:#1d1d17;color:var(--text);}
+.field textarea{height:70px;resize:none;line-height:1.5;}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-actions{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:18px;}
+.btn-cancel{padding:13px 18px;background:none;border:1px solid var(--border);
+  color:var(--muted);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;}
+.btn-primary{padding:13px;background:var(--gold);color:#141410;border:none;border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;letter-spacing:0.02em;}
+.btn-primary:active{opacity:0.88;}
+
+/* VOICE INPUT */
+.voice-row{display:flex;gap:8px;align-items:center;margin-bottom:14px;}
+.voice-btn{flex-shrink:0;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(196,168,90,0.3);
+  background:rgba(196,168,90,0.06);color:var(--gold);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.voice-btn.listening{background:rgba(224,120,120,0.15);border-color:rgba(224,120,120,0.4);color:var(--red);animation:pulse 0.8s infinite;}
+.voice-hint{font-size:12px;color:var(--muted);}
+
+/* SETTINGS */
+.settings-section{margin-bottom:24px;}
+.settings-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-bottom:12px;}
+.settings-row{display:flex;justify-content:space-between;align-items:center;
+  padding:13px 14px;background:var(--card);border-radius:10px;margin-bottom:8px;
+  border:1px solid var(--border2);}
+.settings-label{font-size:13.5px;color:var(--text);}
+.settings-sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.settings-input{background:var(--card);border:1px solid var(--border);color:var(--text);
+  padding:9px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;
+  outline:none;width:100%;margin-top:8px;-webkit-appearance:none;}
+.settings-input:focus{border-color:rgba(196,168,90,0.4);}
+.settings-save{display:block;width:100%;padding:13px;background:var(--gold);color:#141410;
+  border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;
+  font-weight:500;cursor:pointer;margin-top:8px;}
+.key-status{font-size:11px;margin-top:6px;padding:6px 10px;border-radius:6px;}
+.key-status.ok{background:rgba(125,184,122,0.12);color:var(--green);}
+.key-status.missing{background:rgba(224,120,120,0.1);color:var(--red);}
+
+/* COMPLETED TOGGLE */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;
+  padding:6px 0;margin-top:8px;cursor:pointer;}
+.toggle-label{font-size:12px;color:var(--muted);}
+
+/* SWIPE DELETE - visual hint */
+.task-swipe-hint{font-size:11px;color:var(--dim);text-align:center;padding:4px 0 8px;}
+</style>
+</head>
+<body>
+<div class="status-bar"></div>
+<div id="app"></div>
+
+<script>
+/* ===================== CONSTANTS ===================== */
+const DOMAINS = [
+  {id:'research', label:'Research & Academic', short:'Research', color:'#7da8c4'},
+  {id:'growth',   label:'Personal Growth',      short:'Growth',   color:'#b07fc4'},
+  {id:'health',   label:'Health & Movement',    short:'Health',   color:'#7db87a'},
+  {id:'creative', label:'Creative Writing',     short:'Creative', color:'#c4a85a'},
+  {id:'property', label:'Properties & Finances',short:'Property', color:'#c47a5a'},
+];
+const PRIORITIES = [
+  {id:'high',   label:'High',   dot:'#e07878'},
+  {id:'medium', label:'Medium', dot:'#c4a85a'},
+  {id:'low',    label:'Low',    dot:'#7db87a'},
+];
+const KEY_TASKS = 'fn_tasks_v2';
+const KEY_API   = 'fn_apikey';
+
+/* ===================== STATE ===================== */
+let tasks = [];
+let S = {
+  tab: 'today',
+  showForm: false,
+  editId: null,
+  aiMsg: null,
+  aiLoading: false,
+  domainFilter: 'all',
+  showCompleted: false,
+  speaking: false,
+  listening: false,
+  form: {title:'', domain:'research', priority:'medium', dueDate:'', notes:''},
+  apiKey: '',
+  settingsKey: '',
+};
+
+/* ===================== PERSISTENCE ===================== */
+function loadData() {
+  try { const s = localStorage.getItem(KEY_TASKS); if (s) tasks = JSON.parse(s); } catch {}
+  try { S.apiKey = localStorage.getItem(KEY_API) || ''; S.settingsKey = S.apiKey; } catch {}
+}
+function saveTasks() {
+  localStorage.setItem(KEY_TASKS, JSON.stringify(tasks));
+}
+function saveApiKey(key) {
+  S.apiKey = key;
+  S.settingsKey = key;
+  localStorage.setItem(KEY_API, key);
+}
+
+/* ===================== DATE HELPERS ===================== */
+const todayStr = () => new Date().toISOString().split('T')[0];
+
+function dayDiff(d) {
+  if (!d) return null;
+  const [y,m,dd] = d.split('-').map(Number);
+  const t = new Date(); t.setHours(0,0,0,0);
+  const o = new Date(y, m-1, dd);
+  return Math.round((o - t) / 86400000);
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  const [y,m,dd] = d.split('-').map(Number);
+  return new Date(y,m-1,dd).toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+}
+
+function longDate() {
+  return new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+function headerDate() {
+  const d = new Date();
+  return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+}
+
+/* ===================== TASK OPERATIONS ===================== */
+function addTask() {
+  const f = S.form;
+  if (!f.title.trim()) return;
+  tasks.unshift({
+    id: Date.now() + '',
+    title: f.title.trim(), domain: f.domain, priority: f.priority,
+    dueDate: f.dueDate, notes: f.notes.trim(), completed: false,
+    createdAt: new Date().toISOString()
+  });
+  saveTasks(); closeForm();
+}
+
+function updateTask() {
+  const f = S.form;
+  if (!f.title.trim()) return;
+  tasks = tasks.map(t => t.id === S.editId ? {...t, title:f.title.trim(), domain:f.domain,
+    priority:f.priority, dueDate:f.dueDate, notes:f.notes.trim()} : t);
+  saveTasks(); closeForm();
+}
+
+function toggleDone(id) {
+  tasks = tasks.map(t => t.id === id ? {...t, completed:!t.completed} : t);
+  saveTasks(); render();
+}
+
+function deleteTask(id) {
+  if (!confirm('Delete this task?')) return;
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks(); render();
+}
+
+function openAdd(prefill) {
+  S.form = {title: prefill||'', domain:'research', priority:'medium', dueDate:'', notes:''};
+  S.editId = null; S.showForm = true; render();
+  setTimeout(() => { const el = document.getElementById('f-title'); if(el) el.focus(); }, 100);
+}
+
+function openEdit(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  S.form = {title:t.title, domain:t.domain, priority:t.priority, dueDate:t.dueDate||'', notes:t.notes||''};
+  S.editId = id; S.showForm = true; render();
+  setTimeout(() => { const el = document.getElementById('f-title'); if(el) el.focus(); }, 100);
+}
+
+function closeForm() {
+  S.showForm = false; S.editId = null; render();
+}
+
+/* ===================== VOICE / TTS ===================== */
+let synth = window.speechSynthesis;
+let recognizer = null;
+
+function speak(text) {
+  if (!synth) return;
+  synth.cancel();
+  if (S.speaking) { S.speaking = false; render(); return; }
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = 0.92; utt.pitch = 1; utt.lang = 'en-AU';
+  // prefer Australian or British voice
+  const voices = synth.getVoices();
+  const pref = voices.find(v => v.lang === 'en-AU') ||
+               voices.find(v => v.lang === 'en-GB') ||
+               voices.find(v => v.lang.startsWith('en'));
+  if (pref) utt.voice = pref;
+  utt.onstart = () => { S.speaking = true; render(); };
+  utt.onend = utt.onerror = () => { S.speaking = false; render(); };
+  synth.speak(utt);
+}
+
+function startListening() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Voice input not supported in this browser. Use Safari on iOS.'); return; }
+  if (S.listening) { if(recognizer) recognizer.stop(); S.listening = false; render(); return; }
+  recognizer = new SR();
+  recognizer.lang = 'en-AU'; recognizer.interimResults = false;
+  recognizer.onstart = () => { S.listening = true; render(); };
+  recognizer.onresult = (e) => {
+    const t = e.results[0][0].transcript;
+    S.listening = false;
+    openAdd(t);
+  };
+  recognizer.onerror = recognizer.onend = () => { S.listening = false; render(); };
+  recognizer.start();
+}
+
+/* ===================== AI ===================== */
+async function runAI(type) {
+  if (!S.apiKey) {
+    alert('Please add your Anthropic API key in Settings (bottom right).');
+    return;
+  }
+  S.aiLoading = true; S.aiMsg = null; render();
+  const active = tasks.filter(t => !t.completed);
+  const lines = active.length ? active.map(t => {
+    const d = DOMAINS.find(x => x.id === t.domain);
+    const diff = dayDiff(t.dueDate);
+    const ds = diff === null ? 'no due date' : diff < 0 ? `${Math.abs(diff)}d overdue` :
+               diff === 0 ? 'due today' : `due in ${diff}d`;
+    return `[${d?.short}] [${t.priority}] ${t.title} — ${ds}${t.notes ? ' | ' + t.notes : ''}`;
+  }).join('\n') : 'No active tasks yet.';
+
+  const sys = `You are a grounded, direct productivity advisor. Jason is an academic researcher (positive masculinity & gender studies) based in Townsville, Australia. He's active — weights, running, swimming, cycling, yoga, meditation — and recovering from illness, reestablishing daily practice. He also has a partner Olga, young child Tem, a rainforest property on the Atherton Tablelands, and a rental property in Townsville. He values clarity, depth, and honest directness over motivational encouragement. No bullet points. No headers. Thoughtful prose only.`;
+
+  const usr = type === 'daily'
+    ? `Today is ${longDate()}. Jason's active tasks:\n\n${lines}\n\nWrite a daily focus briefing (150–180 words). Name his 2–3 most important tasks for today and why. Acknowledge the full range of his life without being overwhelming.`
+    : `Today is ${longDate()}. Jason's active tasks:\n\n${lines}\n\nWrite a weekly planning reflection (220–260 words). Survey all life domains — what's urgent, what's important-but-not-urgent, what can wait, what's being neglected. Be honest and direct.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','x-api-key': S.apiKey, 'anthropic-version':'2023-06-01'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:1000,
+        system: sys, messages:[{role:'user',content:usr}]})
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content?.find(b => b.type === 'text')?.text || 'No response.';
+    S.aiMsg = {type, text};
+  } catch(e) {
+    S.aiMsg = {type, text: `Error: ${e.message || 'Connection failed.'}`};
+  }
+  S.aiLoading = false; render();
+}
+
+/* ===================== HELPERS ===================== */
+const domById  = id => DOMAINS.find(d => d.id === id) || DOMAINS[0];
+const priById  = id => PRIORITIES.find(p => p.id === id) || PRIORITIES[1];
+const esc      = s  => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ===================== RENDER COMPONENTS ===================== */
+function renderTaskCard(t) {
+  const dom = domById(t.domain);
+  const pri = priById(t.priority);
+  const diff = dayDiff(t.dueDate);
+  const overdue = diff !== null && diff < 0;
+  const isToday = diff === 0;
+  const dueText = diff === null ? '' :
+    overdue ? `↑ ${Math.abs(diff)}d overdue` : isToday ? 'Today' : fmtDate(t.dueDate);
+  const dueClass = overdue ? 'due-overdue' : isToday ? 'due-today' : '';
+  return `
+  <div class="task${t.completed?' done':''}" style="border-left-color:${dom.color}">
+    <div class="check-wrap"><button class="check${t.completed?' done':''}"
+      onclick="toggleDone('${t.id}')">${t.completed?'✓':''}</button></div>
+    <div class="task-body">
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+        <span class="task-title${t.completed?' done':''}">${esc(t.title)}</span>
+        <span class="pri-dot" style="background:${pri.dot}"></span>
+      </div>
+      ${t.notes ? `<div class="task-notes">${esc(t.notes)}</div>` : ''}
+      <div class="task-meta">
+        <span class="domain-pill" style="background:${dom.color}22;color:${dom.color}">${dom.short}</span>
+        ${dueText ? `<span class="due-label ${dueClass}">${dueText}</span>` : ''}
+      </div>
+    </div>
+    <button class="task-edit" onclick="openEdit('${t.id}')">⋮</button>
+  </div>`;
+}
+
+function sectionLabel(text, count) {
+  return `<div class="section-label">
+    <span class="sl-text">${text}</span>
+    ${count !== undefined ? `<span class="sl-count">(${count})</span>` : ''}
+    <div class="sl-line"></div>
+  </div>`;
+}
+
+function renderAiPanel() {
+  if (S.aiLoading) return `
+    <div class="ai-loading" style="padding:12px 16px 8px">
+      <div class="pulse"></div><span>Thinking...</span>
+    </div>`;
+  if (!S.aiMsg) return '';
+  const typeLabel = S.aiMsg.type === 'daily' ? 'Daily Focus' : 'Weekly Review';
+  return `<div class="ai-panel" style="margin-top:12px">
+    <div class="ai-panel-top">
+      <span class="ai-type">${typeLabel}</span>
+      <div class="ai-actions">
+        <button class="speak-btn${S.speaking?' speaking':''}"
+          onclick="speak(${JSON.stringify(S.aiMsg.text)})">
+          ${S.speaking ? '⏹ Stop' : '▶ Listen'}
+        </button>
+        <button class="ai-close" onclick="S.aiMsg=null;render()">×</button>
+      </div>
+    </div>
+    <div class="ai-text">${esc(S.aiMsg.text).replace(/\n/g,'<br>')}</div>
+  </div>`;
+}
+
+/* ===================== TAB VIEWS ===================== */
+function renderToday() {
+  const active = tasks.filter(t => !t.completed);
+  const todayOver = active.filter(t => { const d=dayDiff(t.dueDate); return d!==null && d<=0; })
+    .sort((a,b) => (dayDiff(a.dueDate)||0)-(dayDiff(b.dueDate)||0));
+  const undated = active.filter(t => !t.dueDate);
+  const total = active.length;
+  const done = tasks.filter(t=>t.completed).length;
+
+  let html = `
+  <div class="stats">
+    <div class="stat"><div class="stat-n" style="color:var(--gold)">${total}</div><div class="stat-l">Active</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--red)">${todayOver.length}</div><div class="stat-l">Today</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--green)">${done}</div><div class="stat-l">Done</div></div>
+  </div>`;
+  if (todayOver.length) { html += sectionLabel('Today & Overdue', todayOver.length); html += todayOver.map(renderTaskCard).join(''); }
+  if (undated.length) { html += sectionLabel('Undated', undated.length); html += undated.map(renderTaskCard).join(''); }
+  if (!todayOver.length && !undated.length) html += `<div class="empty"><div class="empty-icon">◌</div><div class="empty-text">Nothing due today.<br>Tap + to add a task.</div></div>`;
+  return html;
+}
+
+function renderWeek() {
+  const active = tasks.filter(t=>!t.completed);
+  const over  = active.filter(t=>{ const d=dayDiff(t.dueDate); return d!==null && d<0; });
+  const tod   = active.filter(t=>dayDiff(t.dueDate)===0);
+  const week  = active.filter(t=>{ const d=dayDiff(t.dueDate); return d!==null && d>0 && d<=7; });
+  const later = active.filter(t=>{ const d=dayDiff(t.dueDate); return d!==null && d>7; });
+  const und   = active.filter(t=>!t.dueDate);
+  let html = '';
+  if (over.length)  { html += sectionLabel('Overdue', over.length);    html += over.map(renderTaskCard).join(''); }
+  if (tod.length)   { html += sectionLabel('Today', tod.length);        html += tod.map(renderTaskCard).join(''); }
+  if (week.length)  { html += sectionLabel('This Week', week.length);   html += week.map(renderTaskCard).join(''); }
+  if (later.length) { html += sectionLabel('Later', later.length);      html += later.map(renderTaskCard).join(''); }
+  if (und.length)   { html += sectionLabel('Undated', und.length);      html += und.map(renderTaskCard).join(''); }
+  if (!active.length) html += `<div class="empty"><div class="empty-icon">◌</div><div class="empty-text">No active tasks yet.</div></div>`;
+  return html;
+}
+
+function renderAll() {
+  let filtered = tasks.filter(t=>!t.completed);
+  if (S.domainFilter !== 'all') filtered = filtered.filter(t => t.domain === S.domainFilter);
+  const done = tasks.filter(t=>t.completed);
+  let html = `<div class="domain-filters">
+    <button class="df-btn${S.domainFilter==='all'?' active':''}" onclick="setDomainFilter('all')">All</button>
+    ${DOMAINS.map(d=>`<button class="df-btn${S.domainFilter===d.id?' active':''}"
+      onclick="setDomainFilter('${d.id}')"
+      style="${S.domainFilter===d.id?`color:${d.color};border-color:${d.color}55`:''}">${d.short}</button>`).join('')}
+  </div>`;
+  if (filtered.length) html += filtered.map(renderTaskCard).join('');
+  else html += `<div class="empty"><div class="empty-icon">◌</div><div class="empty-text">No tasks here yet.</div></div>`;
+  if (done.length && S.domainFilter === 'all') {
+    html += `<div class="toggle-row" onclick="S.showCompleted=!S.showCompleted;render()">
+      <span class="toggle-label">Completed (${done.length})</span>
+      <span style="color:var(--muted);font-size:12px">${S.showCompleted?'▲ hide':'▼ show'}</span>
+    </div>`;
+    if (S.showCompleted) html += done.map(renderTaskCard).join('');
+  }
+  return html;
+}
+
+function renderSettings() {
+  const hasKey = !!S.apiKey;
+  return `
+  <div class="settings-section">
+    <div class="settings-title">AI Assistant</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:14px">
+      The AI briefings use the Anthropic API. You need your own API key from
+      <a href="https://console.anthropic.com" target="_blank" style="color:var(--gold)">console.anthropic.com</a>
+      — usage for daily briefings costs just a few cents/month.
+    </div>
+    <div class="field">
+      <label>Anthropic API Key</label>
+      <input type="password" id="s-key" class="settings-input" 
+        placeholder="sk-ant-..." 
+        value="${esc(S.settingsKey)}"
+        oninput="S.settingsKey=this.value">
+    </div>
+    <div class="key-status ${hasKey?'ok':'missing'}">
+      ${hasKey ? '✓ API key saved — AI features active' : '✗ No key saved — AI features disabled'}
+    </div>
+    <button class="settings-save" onclick="saveApiKey(S.settingsKey);render()">Save Key</button>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">About</div>
+    <div class="settings-row">
+      <div><div class="settings-label">Field Notes</div>
+      <div class="settings-sub">Personal assistant for Jason</div></div>
+    </div>
+    <div class="settings-row">
+      <div><div class="settings-label">Tasks saved</div>
+      <div class="settings-sub">Stored locally on this device</div></div>
+      <div style="font-size:14px;color:var(--gold)">${tasks.length}</div>
+    </div>
+    <div class="settings-row" style="cursor:pointer" onclick="if(confirm('Clear ALL tasks? This cannot be undone.')){tasks=[];saveTasks();render();}">
+      <div><div class="settings-label" style="color:var(--red)">Clear all tasks</div>
+      <div class="settings-sub">Permanently delete everything</div></div>
+    </div>
+  </div>`;
+}
+
+function renderForm() {
+  const isEdit = !!S.editId;
+  const f = S.form;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  return `
+  <div class="overlay" onclick="handleOverlay(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-inner">
+        <div class="sheet-title">${isEdit ? 'Edit Task' : 'New Task'}</div>
+        ${!isEdit && SR ? `
+        <div class="voice-row">
+          <button class="voice-btn${S.listening?' listening':''}" onclick="startListening()">🎙</button>
+          <span class="voice-hint">${S.listening ? 'Listening… tap to stop' : 'Tap to speak your task'}</span>
+        </div>` : ''}
+        <div class="field">
+          <label>Task</label>
+          <input type="text" id="f-title" autocomplete="off"
+            value="${esc(f.title)}" placeholder="What needs doing?"
+            oninput="S.form.title=this.value"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();${isEdit?'updateTask':'addTask'}();}">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Domain</label>
+            <select onchange="S.form.domain=this.value">
+              ${DOMAINS.map(d=>`<option value="${d.id}"${f.domain===d.id?' selected':''}>${d.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Priority</label>
+            <select onchange="S.form.priority=this.value">
+              ${PRIORITIES.map(p=>`<option value="${p.id}"${f.priority===p.id?' selected':''}>${p.label}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Due Date</label>
+          <input type="date" value="${f.dueDate}" onchange="S.form.dueDate=this.value">
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea placeholder="Context, sub-tasks, links…" oninput="S.form.notes=this.value">${esc(f.notes)}</textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn-cancel" onclick="closeForm()">Cancel</button>
+          <button class="btn-primary" onclick="${isEdit?'updateTask':'addTask'}()">
+            ${isEdit ? 'Save Changes' : 'Add Task'}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleOverlay(e) { if(e.target.classList.contains('overlay')) closeForm(); }
+function setDomainFilter(f) { S.domainFilter = f; render(); }
+
+/* ===================== MAIN RENDER ===================== */
+function render() {
+  const navItems = [
+    {id:'today', icon:'◈', label:'Today'},
+    {id:'week',  icon:'◎', label:'Week'},
+    {id:'all',   icon:'≡', label:'All'},
+    {id:'settings', icon:'⚙', label:'Settings'},
+  ];
+
+  const tabContent = S.tab === 'today'    ? renderToday()
+                   : S.tab === 'week'     ? renderWeek()
+                   : S.tab === 'all'      ? renderAll()
+                   : renderSettings();
+
+  const showAiBar = S.tab === 'today' || S.tab === 'week';
+  const showFab   = S.tab !== 'settings';
+
+  document.getElementById('app').innerHTML = `
+    <div class="header">
+      <div class="header-title">Field Notes</div>
+      <div class="header-date">${headerDate()}</div>
+    </div>
+
+    ${showAiBar ? `
+    <div class="ai-bar">
+      <button class="ai-btn" onclick="runAI('daily')" ${S.aiLoading?'disabled':''}>◈ Daily Focus</button>
+      <button class="ai-btn" onclick="runAI('weekly')" ${S.aiLoading?'disabled':''}>◎ Weekly Review</button>
+    </div>` : ''}
+
+    <div class="scroll">
+      ${showAiBar && (S.aiLoading || S.aiMsg) ? `<div style="padding:8px 16px 0">${renderAiPanel()}</div>` : ''}
+      <div class="content">${tabContent}</div>
+    </div>
+
+    <div class="bottom-nav">
+      ${navItems.map(n => `
+        <button class="nav-btn${S.tab===n.id?' active':''}" onclick="S.tab='${n.id}';render()">
+          <span class="nav-icon">${n.icon}</span>
+          <span class="nav-label">${n.label}</span>
+        </button>`).join('')}
+    </div>
+
+    ${showFab ? `<button class="fab" onclick="openAdd()">+</button>` : ''}
+    ${S.showForm ? renderForm() : ''}
+  `;
+}
+
+/* ===================== INIT ===================== */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+loadData();
+render();
+</script>
+</body>
+</html>
