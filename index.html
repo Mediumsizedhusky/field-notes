@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Field Notes">
-<meta name="theme-color" content="#141410">
+<meta name="theme-color" content="#f4ede0" id="theme-meta">
 <title>Field Notes</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,590 +15,956 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+
+/* ===== LIGHT THEME (default) ===== */
 :root{
-  --bg:#141410;--surface:#1d1d17;--card:#242420;--card-h:#2b2b25;
-  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.04);
-  --text:#e8e0d0;--muted:#7a7264;--dim:#3e3c36;
-  --gold:#c4a85a;--green:#7db87a;--red:#e07878;--blue:#7da8c4;
-  --sat: env(safe-area-inset-top);
-  --sab: env(safe-area-inset-bottom);
-  --sal: env(safe-area-inset-left);
-  --sar: env(safe-area-inset-right);
+  --bg:#f4ede0;
+  --surface:#ebe3d3;
+  --card:#ffffff;
+  --card-h:#faf6f0;
+  --border:rgba(0,0,0,0.09);
+  --border2:rgba(0,0,0,0.06);
+  --text:#28231e;
+  --muted:#8a7e70;
+  --dim:#c8bcb0;
+  --gold:#b8923a;
+  --green:#4a8a48;
+  --red:#c44040;
+  --blue:#3a6e8a;
+  --nav-bg:rgba(244,237,224,0.96);
+  --shadow:rgba(0,0,0,0.07);
 }
-html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow:hidden;}
+
+/* ===== DARK THEME ===== */
+.dark{
+  --bg:#141410;
+  --surface:#1d1d17;
+  --card:#242420;
+  --card-h:#2b2b25;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.04);
+  --text:#e8e0d0;
+  --muted:#7a7264;
+  --dim:#3e3c36;
+  --gold:#c4a85a;
+  --green:#7db87a;
+  --red:#e07878;
+  --blue:#7da8c4;
+  --nav-bg:rgba(20,20,16,0.96);
+  --shadow:rgba(0,0,0,0.3);
+}
+
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow:hidden;transition:background 0.2s,color 0.2s;}
 body{display:flex;flex-direction:column;}
+a{color:var(--gold);}
 
-/* STATUS BAR SPACER */
-.status-bar{height:env(safe-area-inset-top);background:var(--bg);flex-shrink:0;}
-
-/* HEADER */
+.status-bar{height:env(safe-area-inset-top);background:var(--bg);flex-shrink:0;transition:background 0.2s;}
 .header{display:flex;align-items:center;justify-content:space-between;
-  padding:12px 20px 10px;border-bottom:1px solid var(--border);flex-shrink:0;}
+  padding:12px 20px 10px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg);}
 .header-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;letter-spacing:0.02em;}
-.header-date{font-size:11px;color:var(--muted);letter-spacing:0.05em;text-align:right;line-height:1.4;}
+.header-right{text-align:right;}
+.header-date{font-size:11px;color:var(--muted);letter-spacing:0.05em;line-height:1.6;}
+.header-streak{font-size:11px;color:var(--gold);letter-spacing:0.02em;}
 
-/* SCROLL AREA */
-.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 0 12px;}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
 
-/* BOTTOM NAV */
-.bottom-nav{display:flex;border-top:1px solid var(--border);background:rgba(20,20,16,0.95);
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+.bottom-nav{display:flex;border-top:1px solid var(--border);background:var(--nav-bg);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   padding:0 0 env(safe-area-inset-bottom);flex-shrink:0;}
 .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:10px 4px 8px;cursor:pointer;border:none;background:none;color:var(--muted);transition:color 0.15s;}
+  padding:10px 4px 8px;cursor:pointer;border:none;background:none;color:var(--muted);}
 .nav-btn.active{color:var(--gold);}
-.nav-icon{font-size:18px;line-height:1;}
+.nav-icon{font-size:19px;line-height:1;}
 .nav-label{font-size:10px;letter-spacing:0.04em;}
 
-/* FAB */
 .fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 72px);
-  width:54px;height:54px;border-radius:50%;background:var(--gold);
-  color:#141410;border:none;font-size:26px;line-height:1;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 20px rgba(196,168,90,0.3);z-index:50;transition:transform 0.15s;}
+  width:54px;height:54px;border-radius:50%;background:var(--gold);color:#fff;border:none;
+  font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 18px var(--shadow);z-index:50;transition:transform 0.15s;}
 .fab:active{transform:scale(0.93);}
 
-/* AI BAR */
-.ai-bar{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);
-  background:rgba(12,12,10,0.5);flex-shrink:0;}
-.ai-btn{flex:1;padding:9px 8px;border-radius:8px;border:1px solid rgba(196,168,90,0.2);
-  background:rgba(196,168,90,0.05);color:var(--gold);font-family:'DM Sans',sans-serif;
-  font-size:12px;cursor:pointer;transition:all 0.15s;letter-spacing:0.02em;}
-.ai-btn:active{background:rgba(196,168,90,0.12);}
+/* ===== AI BAR ===== */
+.ai-bar{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;}
+.ai-btn{flex:1;padding:9px 6px;border-radius:9px;border:1px solid rgba(184,146,58,0.25);
+  background:rgba(184,146,58,0.06);color:var(--gold);font-family:'DM Sans',sans-serif;
+  font-size:12px;cursor:pointer;transition:background 0.15s;letter-spacing:0.02em;}
+.ai-btn:active{background:rgba(184,146,58,0.14);}
 .ai-btn:disabled{opacity:0.35;cursor:default;}
 
-/* AI MESSAGE */
-.ai-panel{margin:0 16px 4px;padding:16px;background:rgba(196,168,90,0.06);
-  border:1px solid rgba(196,168,90,0.15);border-radius:12px;position:relative;}
-.ai-panel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
-.ai-type{font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--gold);opacity:0.75;}
-.ai-actions{display:flex;gap:8px;align-items:center;}
-.speak-btn{background:none;border:1px solid rgba(196,168,90,0.3);border-radius:6px;
-  padding:3px 9px;color:var(--gold);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;}
-.speak-btn.speaking{background:rgba(196,168,90,0.15);}
-.ai-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;padding:0 0 0 4px;line-height:1;}
-.ai-text{font-family:'Cormorant Garamond',serif;font-size:15px;line-height:1.75;
-  color:rgba(232,224,208,0.9);font-style:italic;}
-.ai-loading{display:flex;align-items:center;gap:10px;padding:12px 16px;color:var(--muted);font-size:13px;}
+.ai-panel{margin:10px 14px 0;padding:15px;background:rgba(184,146,58,0.07);
+  border:1px solid rgba(184,146,58,0.2);border-radius:12px;}
+.ai-panel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.ai-type{font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--gold);}
+.ai-actions{display:flex;gap:7px;align-items:center;}
+.speak-btn{background:none;border:1px solid rgba(184,146,58,0.35);border-radius:6px;
+  padding:4px 10px;color:var(--gold);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.speak-btn.active{background:rgba(184,146,58,0.15);}
+.ai-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:19px;line-height:1;}
+.ai-text{font-family:'Cormorant Garamond',serif;font-size:15.5px;line-height:1.78;
+  color:var(--text);font-style:italic;}
+.ai-error{font-size:13px;color:var(--red);line-height:1.5;}
+.ai-loading{display:flex;align-items:center;gap:10px;padding:12px 14px 4px;color:var(--muted);font-size:13px;}
 .pulse{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 1.2s ease-in-out infinite;}
-@keyframes pulse{0%,100%{opacity:0.25;transform:scale(0.7);}50%{opacity:1;transform:scale(1.1);}}
+@keyframes pulse{0%,100%{opacity:0.2;transform:scale(0.7);}50%{opacity:1;transform:scale(1.1);}}
 
-/* CONTENT PADDING */
-.content{padding:14px 16px 80px;}
+/* ===== COMMITMENT BANNER ===== */
+.commit-banner{margin:10px 14px 0;padding:12px 14px;border-radius:10px;
+  background:rgba(184,146,58,0.08);border:1px solid rgba(184,146,58,0.2);}
+.commit-title{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);margin-bottom:7px;}
+.commit-task{display:flex;align-items:center;gap:7px;padding:5px 0;font-size:13px;color:var(--text);}
+.commit-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0;}
 
-/* STATS */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+/* ===== MISSED YESTERDAY ===== */
+.missed-banner{margin:10px 14px 0;padding:12px 14px;border-radius:10px;
+  background:rgba(196,64,64,0.06);border:1px solid rgba(196,64,64,0.18);}
+.missed-title{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--red);margin-bottom:5px;}
+.missed-item{font-size:13px;color:var(--text);padding:3px 0;}
+
+/* ===== CONTENT ===== */
+.content{padding:12px 14px 90px;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px;}
 .stat{background:var(--card);border:1px solid var(--border2);border-radius:10px;
-  padding:10px 8px;text-align:center;}
-.stat-n{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;line-height:1;}
-.stat-l{font-size:10px;color:var(--muted);margin-top:1px;letter-spacing:0.04em;}
+  padding:9px 6px;text-align:center;box-shadow:0 1px 3px var(--shadow);}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;line-height:1;}
+.stat-l{font-size:9.5px;color:var(--muted);margin-top:1px;letter-spacing:0.04em;}
 
-/* SECTION LABEL */
 .section-label{display:flex;align-items:center;gap:8px;margin:14px 0 7px;}
 .sl-text{font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--dim);}
 .sl-count{font-size:10px;color:var(--dim);}
 .sl-line{flex:1;height:1px;background:var(--border2);}
 
-/* TASK CARD */
-.task{display:flex;align-items:flex-start;gap:10px;background:var(--card);
+/* ===== TASK CARD ===== */
+.task{display:flex;align-items:flex-start;gap:9px;background:var(--card);
   border:1px solid var(--border2);border-left:3px solid transparent;border-radius:10px;
-  padding:12px 14px;margin-bottom:8px;transition:background 0.15s;
+  padding:11px 13px;margin-bottom:7px;box-shadow:0 1px 3px var(--shadow);
   -webkit-user-select:none;user-select:none;}
 .task:active{background:var(--card-h);}
+.task.done-today{opacity:0.55;}
 .task.done{opacity:0.38;}
-.check-wrap{flex-shrink:0;margin-top:1px;padding:3px;}
-.check{width:19px;height:19px;border-radius:50%;border:2px solid var(--dim);background:none;
+.check-wrap{flex-shrink:0;margin-top:1px;padding:2px;}
+.check{width:20px;height:20px;border-radius:50%;border:2px solid var(--dim);background:none;
   cursor:pointer;display:flex;align-items:center;justify-content:center;
-  transition:all 0.15s;color:var(--bg);font-size:10px;font-weight:700;}
-.check.done{background:var(--green);border-color:var(--green);}
+  transition:all 0.15s;color:#fff;font-size:10px;font-weight:700;}
+.check.active{background:var(--green);border-color:var(--green);}
 .task-body{flex:1;min-width:0;}
+.task-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
 .task-title{font-size:14px;font-weight:500;color:var(--text);line-height:1.35;}
-.task-title.done{text-decoration:line-through;}
+.task-title.done{text-decoration:line-through;color:var(--muted);}
 .task-notes{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4;}
-.task-meta{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap;}
-.domain-pill{font-size:10.5px;padding:2px 9px;border-radius:10px;}
+.task-meta{display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap;}
+.domain-pill{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;}
 .due-label{font-size:11px;color:var(--muted);}
-.due-overdue{color:var(--red);}
-.due-today{color:var(--gold);}
-.pri-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:6px;}
-.task-edit{padding:4px 8px;background:none;border:none;cursor:pointer;
-  color:var(--dim);font-size:16px;flex-shrink:0;margin-top:-2px;}
+.due-overdue{color:var(--red);font-weight:500;}
+.due-today{color:var(--gold);font-weight:500;}
+.pri-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:7px;}
+.streak-badge{font-size:11px;color:var(--gold);font-weight:500;letter-spacing:0.01em;}
+.streak-dead{color:var(--red);font-size:11px;}
+.recurring-label{font-size:10px;color:var(--muted);padding:1px 7px;border-radius:8px;
+  background:var(--surface);border:1px solid var(--border2);}
+.task-edit{padding:4px 6px;background:none;border:none;cursor:pointer;color:var(--dim);font-size:17px;flex-shrink:0;}
 
-/* DOMAIN FILTER */
-.domain-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:2px;
+/* ===== DOMAIN FILTER ===== */
+.domain-filters{display:flex;gap:6px;flex-wrap:nowrap;margin-bottom:12px;
   overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 .domain-filters::-webkit-scrollbar{display:none;}
 .df-btn{padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:none;
   color:var(--muted);font-size:11.5px;font-family:'DM Sans',sans-serif;cursor:pointer;
-  white-space:nowrap;transition:all 0.15s;flex-shrink:0;}
-.df-btn.active{color:var(--text);border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);}
+  white-space:nowrap;flex-shrink:0;transition:all 0.15s;}
+.df-btn.active{color:var(--text);border-color:rgba(0,0,0,0.2);background:var(--card);}
 
-/* EMPTY STATE */
-.empty{text-align:center;padding:48px 20px;color:var(--dim);}
-.empty-icon{font-size:32px;margin-bottom:10px;opacity:0.4;}
-.empty-text{font-size:13px;line-height:1.6;}
+.empty{text-align:center;padding:44px 20px;color:var(--dim);}
+.empty-icon{font-size:32px;margin-bottom:10px;opacity:0.45;}
+.empty-text{font-size:13px;line-height:1.6;color:var(--muted);}
 
-/* MODAL OVERLAY */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:100;
-  display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.2s;}
+/* ===== ACCOUNTABILITY SCORE ===== */
+.acct-bar{margin:0 14px 10px;padding:12px 14px;background:var(--card);border:1px solid var(--border2);
+  border-radius:10px;box-shadow:0 1px 3px var(--shadow);}
+.acct-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.acct-label{font-size:11.5px;color:var(--muted);}
+.acct-pct{font-size:13px;font-weight:500;color:var(--text);}
+.acct-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.acct-fill{height:100%;border-radius:3px;background:var(--green);transition:width 0.4s;}
+
+/* ===== OVERLAY / SHEET ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:100;
+  display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.18s;}
 @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
-
-/* SHEET (slide-up form) */
-.sheet{background:var(--surface);border-radius:18px 18px 0 0;padding:0 0 env(safe-area-inset-bottom);
-  width:100%;max-height:90vh;overflow-y:auto;animation:slideUp 0.25s cubic-bezier(0.32,0.72,0,1);}
+.sheet{background:var(--surface);border-radius:18px 18px 0 0;
+  padding:0 0 env(safe-area-inset-bottom);width:100%;max-height:88vh;overflow-y:auto;
+  animation:slideUp 0.25s cubic-bezier(0.32,0.72,0,1);}
 @keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
-.sheet-handle{width:36px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;
-  margin:12px auto 16px;}
+.sheet-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 16px;}
 .sheet-inner{padding:0 20px 24px;}
 .sheet-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;margin-bottom:18px;}
+
 .field{margin-bottom:14px;}
 .field label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:0.1em;
   color:var(--muted);margin-bottom:5px;}
 .field input,.field select,.field textarea{width:100%;background:var(--card);
-  border:1px solid var(--border);color:var(--text);padding:11px 13px;border-radius:9px;
-  font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border 0.15s;
-  -webkit-appearance:none;appearance:none;}
-.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7264' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right 13px center;padding-right:36px;}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(196,168,90,0.4);}
-.field select option{background:#1d1d17;color:var(--text);}
-.field textarea{height:70px;resize:none;line-height:1.5;}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  border:1.5px solid var(--border);color:var(--text);padding:11px 13px;border-radius:9px;
+  font-family:'DM Sans',sans-serif;font-size:16px;outline:none;-webkit-appearance:none;appearance:none;}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7e70' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;background-color:var(--card);padding-right:36px;}
+.dark .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7264' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);}
+.field textarea{height:66px;resize:none;line-height:1.5;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
 .form-actions{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:18px;}
-.btn-cancel{padding:13px 18px;background:none;border:1px solid var(--border);
-  color:var(--muted);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;}
-.btn-primary{padding:13px;background:var(--gold);color:#141410;border:none;border-radius:10px;
-  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;letter-spacing:0.02em;}
+.btn-cancel{padding:13px 18px;background:none;border:1.5px solid var(--border);color:var(--muted);
+  border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;}
+.btn-primary{padding:13px;background:var(--gold);color:#fff;border:none;border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;}
 .btn-primary:active{opacity:0.88;}
+.btn-danger{padding:11px;background:none;color:var(--red);border:1.5px solid rgba(196,64,64,0.3);
+  border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;width:100%;margin-top:8px;}
 
-/* VOICE INPUT */
-.voice-row{display:flex;gap:8px;align-items:center;margin-bottom:14px;}
-.voice-btn{flex-shrink:0;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(196,168,90,0.3);
-  background:rgba(196,168,90,0.06);color:var(--gold);font-size:18px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
-.voice-btn.listening{background:rgba(224,120,120,0.15);border-color:rgba(224,120,120,0.4);color:var(--red);animation:pulse 0.8s infinite;}
-.voice-hint{font-size:12px;color:var(--muted);}
+.voice-row{display:flex;gap:10px;align-items:center;margin-bottom:14px;}
+.voice-btn{flex-shrink:0;width:44px;height:44px;border-radius:50%;
+  border:1.5px solid rgba(184,146,58,0.3);background:rgba(184,146,58,0.06);
+  color:var(--gold);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.voice-btn.listening{background:rgba(196,64,64,0.1);border-color:rgba(196,64,64,0.4);
+  color:var(--red);animation:pulse 0.8s infinite;}
+.voice-hint{font-size:12px;color:var(--muted);line-height:1.4;}
 
-/* SETTINGS */
-.settings-section{margin-bottom:24px;}
-.settings-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-bottom:12px;}
+/* ===== SETTINGS ===== */
+.settings-section{margin-bottom:26px;}
+.settings-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;margin-bottom:12px;}
+.settings-note{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:14px;}
 .settings-row{display:flex;justify-content:space-between;align-items:center;
-  padding:13px 14px;background:var(--card);border-radius:10px;margin-bottom:8px;
-  border:1px solid var(--border2);}
+  padding:13px 14px;background:var(--card);border-radius:10px;margin-bottom:7px;
+  border:1px solid var(--border2);box-shadow:0 1px 3px var(--shadow);}
 .settings-label{font-size:13.5px;color:var(--text);}
 .settings-sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
-.settings-input{background:var(--card);border:1px solid var(--border);color:var(--text);
-  padding:9px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;
-  outline:none;width:100%;margin-top:8px;-webkit-appearance:none;}
-.settings-input:focus{border-color:rgba(196,168,90,0.4);}
-.settings-save{display:block;width:100%;padding:13px;background:var(--gold);color:#141410;
-  border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;
-  font-weight:500;cursor:pointer;margin-top:8px;}
-.key-status{font-size:11px;margin-top:6px;padding:6px 10px;border-radius:6px;}
-.key-status.ok{background:rgba(125,184,122,0.12);color:var(--green);}
-.key-status.missing{background:rgba(224,120,120,0.1);color:var(--red);}
-
-/* COMPLETED TOGGLE */
-.toggle-row{display:flex;justify-content:space-between;align-items:center;
-  padding:6px 0;margin-top:8px;cursor:pointer;}
+.theme-toggle{position:relative;width:44px;height:26px;cursor:pointer;}
+.theme-toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-track{position:absolute;inset:0;border-radius:13px;background:var(--border);
+  transition:background 0.2s;border:1px solid var(--border);}
+.toggle-thumb{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;
+  background:var(--muted);transition:transform 0.2s,background 0.2s;}
+.theme-toggle input:checked + .toggle-track{background:var(--gold);}
+.theme-toggle input:checked + .toggle-track + .toggle-thumb{transform:translateX(18px);background:#fff;}
+.key-input-wrap{position:relative;margin-top:8px;}
+.key-input{width:100%;background:var(--card);border:1.5px solid var(--border);color:var(--text);
+  padding:11px 44px 11px 13px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;
+  outline:none;-webkit-appearance:none;}
+.key-input:focus{border-color:var(--gold);}
+.key-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;
+  border:none;cursor:pointer;color:var(--muted);font-size:15px;padding:4px;}
+.key-status{font-size:12px;margin-top:7px;padding:7px 11px;border-radius:7px;line-height:1.4;}
+.key-ok{background:rgba(74,138,72,0.1);color:var(--green);}
+.key-bad{background:rgba(196,64,64,0.08);color:var(--red);}
+.key-warn{background:rgba(184,146,58,0.1);color:var(--gold);}
+.btn-full{display:block;width:100%;padding:13px;background:var(--gold);color:#fff;border:none;
+  border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;margin-top:10px;}
+.btn-outline{display:block;width:100%;padding:11px;background:none;color:var(--gold);
+  border:1.5px solid rgba(184,146,58,0.35);border-radius:10px;font-family:'DM Sans',sans-serif;
+  font-size:13px;cursor:pointer;margin-top:8px;}
+.test-result{font-size:12.5px;margin-top:8px;padding:9px 12px;border-radius:8px;line-height:1.5;}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;cursor:pointer;}
 .toggle-label{font-size:12px;color:var(--muted);}
 
-/* SWIPE DELETE - visual hint */
-.task-swipe-hint{font-size:11px;color:var(--dim);text-align:center;padding:4px 0 8px;}
+/* ===== AI REVIEW RESULTS ===== */
+.review-output{margin-top:10px;padding:14px;background:var(--card);border:1px solid var(--border2);
+  border-radius:10px;font-size:13.5px;line-height:1.7;color:var(--text);}
+.review-output ol{padding-left:18px;}
+.review-output li{margin-bottom:8px;}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 82px);left:50%;transform:translateX(-50%);
+  background:var(--text);border-radius:10px;padding:9px 18px;font-size:13px;color:var(--bg);
+  z-index:200;pointer-events:none;opacity:0;transition:opacity 0.2s;white-space:nowrap;
+  max-width:calc(100vw - 40px);text-align:center;}
+.toast.show{opacity:1;}
 </style>
 </head>
 <body>
-<div class="status-bar"></div>
+<div class="status-bar" id="status-bar"></div>
 <div id="app"></div>
+<div id="toast" class="toast"></div>
 
 <script>
-/* ===================== CONSTANTS ===================== */
+/* ============================
+   CONSTANTS
+   ============================ */
 const DOMAINS = [
-  {id:'research', label:'Research & Academic', short:'Research', color:'#7da8c4'},
-  {id:'growth',   label:'Personal Growth',      short:'Growth',   color:'#b07fc4'},
-  {id:'health',   label:'Health & Movement',    short:'Health',   color:'#7db87a'},
-  {id:'creative', label:'Creative Writing',     short:'Creative', color:'#c4a85a'},
-  {id:'property', label:'Properties & Finances',short:'Property', color:'#c47a5a'},
+  {id:'research', label:'Research & Academic', short:'Research', color:'#3a7aaa'},
+  {id:'growth',   label:'Personal Growth',     short:'Growth',   color:'#8a4aaa'},
+  {id:'health',   label:'Health & Movement',   short:'Health',   color:'#3a8a3a'},
+  {id:'creative', label:'Creative Writing',    short:'Creative', color:'#b8923a'},
+  {id:'property', label:'Properties & Finances',short:'Property',color:'#aa5a3a'},
+  {id:'family',   label:'Family',              short:'Family',   color:'#c46820'},
+  {id:'admin',    label:'Administration',      short:'Admin',    color:'#5a8a88'},
 ];
 const PRIORITIES = [
-  {id:'high',   label:'High',   dot:'#e07878'},
-  {id:'medium', label:'Medium', dot:'#c4a85a'},
-  {id:'low',    label:'Low',    dot:'#7db87a'},
+  {id:'high',   label:'High',   dot:'#c44040'},
+  {id:'medium', label:'Medium', dot:'#b8923a'},
+  {id:'low',    label:'Low',    dot:'#4a8a48'},
 ];
-const KEY_TASKS = 'fn_tasks_v2';
+const RECUR_OPTS = [
+  {id:'none',   label:'One-off'},
+  {id:'daily',  label:'Daily'},
+  {id:'weekly', label:'Weekly'},
+];
+const KEY_TASKS = 'fn_tasks_v4';
 const KEY_API   = 'fn_apikey';
+const KEY_PREFS = 'fn_prefs_v1';
+const APP_VER   = '3.0.0';
 
-/* ===================== STATE ===================== */
+/* ============================
+   STATE
+   ============================ */
 let tasks = [];
 let S = {
-  tab: 'today',
-  showForm: false,
-  editId: null,
-  aiMsg: null,
-  aiLoading: false,
-  domainFilter: 'all',
-  showCompleted: false,
-  speaking: false,
-  listening: false,
-  form: {title:'', domain:'research', priority:'medium', dueDate:'', notes:''},
-  apiKey: '',
-  settingsKey: '',
+  tab:'today', showForm:false, editId:null,
+  aiMsg:null, aiLoading:false,
+  domainFilter:'all', showCompleted:false,
+  speaking:false, listening:false,
+  showKey:false, testResult:null, reviewResult:null, reviewLoading:false,
+  form:{title:'',domain:'research',priority:'medium',dueDate:'',notes:'',recurring:'none'},
+  apiKey:'', settingsKey:'',
+  darkMode:false,
+  commitments:[], // array of task ids committed to today
+  commitDate:'',  // date string for commitments
 };
+let currentAiText = '';
+let ttsVoices = [];
 
-/* ===================== PERSISTENCE ===================== */
+/* ============================
+   PERSISTENCE
+   ============================ */
 function loadData() {
-  try { const s = localStorage.getItem(KEY_TASKS); if (s) tasks = JSON.parse(s); } catch {}
-  try { S.apiKey = localStorage.getItem(KEY_API) || ''; S.settingsKey = S.apiKey; } catch {}
+  try { const s=localStorage.getItem(KEY_TASKS); if(s) tasks=JSON.parse(s); } catch {}
+  try { const k=localStorage.getItem(KEY_API); if(k){S.apiKey=k.trim();S.settingsKey=k.trim();} } catch {}
+  try {
+    const p=localStorage.getItem(KEY_PREFS);
+    if(p){const pj=JSON.parse(p);S.darkMode=pj.darkMode||false;S.commitments=pj.commitments||[];S.commitDate=pj.commitDate||'';}
+  } catch {}
+  applyTheme();
 }
 function saveTasks() {
-  localStorage.setItem(KEY_TASKS, JSON.stringify(tasks));
+  try{localStorage.setItem(KEY_TASKS,JSON.stringify(tasks));}
+  catch{showToast('Storage full');}
 }
-function saveApiKey(key) {
-  S.apiKey = key;
-  S.settingsKey = key;
-  localStorage.setItem(KEY_API, key);
+function savePrefs() {
+  try{localStorage.setItem(KEY_PREFS,JSON.stringify({darkMode:S.darkMode,commitments:S.commitments,commitDate:S.commitDate}));}
+  catch{}
 }
-
-/* ===================== DATE HELPERS ===================== */
-const todayStr = () => new Date().toISOString().split('T')[0];
-
-function dayDiff(d) {
-  if (!d) return null;
-  const [y,m,dd] = d.split('-').map(Number);
-  const t = new Date(); t.setHours(0,0,0,0);
-  const o = new Date(y, m-1, dd);
-  return Math.round((o - t) / 86400000);
+function applyTheme() {
+  document.body.classList.toggle('dark',S.darkMode);
+  const meta=document.getElementById('theme-meta');
+  if(meta) meta.content=S.darkMode?'#141410':'#f4ede0';
+  const sb=document.getElementById('status-bar');
+  if(sb) sb.style.background=S.darkMode?'#141410':'#f4ede0';
 }
 
-function fmtDate(d) {
-  if (!d) return '';
-  const [y,m,dd] = d.split('-').map(Number);
-  return new Date(y,m-1,dd).toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+/* ============================
+   DATE HELPERS
+   ============================ */
+const todayStr=()=>new Date().toISOString().split('T')[0];
+function dayDiff(d){
+  if(!d)return null;
+  try{const[y,m,dd]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,dd)-t)/86400000);}
+  catch{return null;}
 }
-
-function longDate() {
-  return new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function fmtDate(d){
+  if(!d)return'';
+  try{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-AU',{day:'numeric',month:'short'});}
+  catch{return d;}
 }
+function longDate(){return new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function headerDate(){return new Date().toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});}
 
-function headerDate() {
-  const d = new Date();
-  return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+/* ============================
+   RECURRING HELPERS
+   ============================ */
+function isRecurDoneToday(t){
+  return t.recurring!=='none' && t.lastCompleted===todayStr();
 }
-
-/* ===================== TASK OPERATIONS ===================== */
-function addTask() {
-  const f = S.form;
-  if (!f.title.trim()) return;
-  tasks.unshift({
-    id: Date.now() + '',
-    title: f.title.trim(), domain: f.domain, priority: f.priority,
-    dueDate: f.dueDate, notes: f.notes.trim(), completed: false,
-    createdAt: new Date().toISOString()
+function isStreakAlive(t){
+  if(!t.lastCompleted)return false;
+  const d=dayDiff(t.lastCompleted);
+  if(t.recurring==='daily') return d>=-1;
+  if(t.recurring==='weekly') return d>=-6;
+  return false;
+}
+function getStreak(t){
+  if(!t.recurring||t.recurring==='none')return 0;
+  return isStreakAlive(t)?(t.streak||0):0;
+}
+function streakBroken(t){
+  if(!t.recurring||t.recurring==='none')return false;
+  if(!t.lastCompleted)return false;
+  const d=dayDiff(t.lastCompleted);
+  if(t.recurring==='daily') return d<-1;
+  if(t.recurring==='weekly') return d<-7;
+  return false;
+}
+// Yesterday's missed recurring tasks
+function getMissedYesterday(){
+  return tasks.filter(t=>{
+    if(!t.recurring||t.recurring==='none')return false;
+    if(!t.lastCompleted)return true; // never done
+    return streakBroken(t);
   });
-  saveTasks(); closeForm();
+}
+// Accountability score: % of recurring tasks done today
+function getAccountabilityScore(){
+  const recur=tasks.filter(t=>t.recurring&&t.recurring!=='none');
+  if(!recur.length)return null;
+  const done=recur.filter(t=>isRecurDoneToday(t)).length;
+  return Math.round((done/recur.length)*100);
+}
+// Weekly recurring adherence
+function getWeeklyAdherence(){
+  const daily=tasks.filter(t=>t.recurring==='daily');
+  if(!daily.length)return null;
+  const avgStreak=daily.reduce((s,t)=>s+getStreak(t),0)/daily.length;
+  return Math.min(100,Math.round((avgStreak/7)*100));
 }
 
-function updateTask() {
-  const f = S.form;
-  if (!f.title.trim()) return;
-  tasks = tasks.map(t => t.id === S.editId ? {...t, title:f.title.trim(), domain:f.domain,
-    priority:f.priority, dueDate:f.dueDate, notes:f.notes.trim()} : t);
-  saveTasks(); closeForm();
+/* ============================
+   TASK OPS
+   ============================ */
+function addTask(){
+  const f=S.form;
+  if(!f.title.trim()){showToast('Title required');return;}
+  tasks.unshift({
+    id:Date.now()+'',title:f.title.trim(),domain:f.domain,priority:f.priority,
+    dueDate:f.dueDate,notes:f.notes.trim(),completed:false,
+    recurring:f.recurring,streak:0,lastCompleted:null,
+    createdAt:new Date().toISOString()
+  });
+  saveTasks();closeForm();showToast('Task added');
 }
-
-function toggleDone(id) {
-  tasks = tasks.map(t => t.id === id ? {...t, completed:!t.completed} : t);
-  saveTasks(); render();
+function updateTask(){
+  const f=S.form;
+  if(!f.title.trim()){showToast('Title required');return;}
+  tasks=tasks.map(t=>t.id===S.editId?{...t,title:f.title.trim(),domain:f.domain,
+    priority:f.priority,dueDate:f.dueDate,notes:f.notes.trim(),recurring:f.recurring}:t);
+  saveTasks();closeForm();showToast('Task updated');
 }
-
-function deleteTask(id) {
-  if (!confirm('Delete this task?')) return;
-  tasks = tasks.filter(t => t.id !== id);
-  saveTasks(); render();
+function toggleTask(id){
+  tasks=tasks.map(t=>{
+    if(t.id!==id)return t;
+    if(t.recurring&&t.recurring!=='none'){
+      // Recurring: toggle today's completion
+      if(isRecurDoneToday(t)){
+        return{...t,lastCompleted:null,streak:Math.max(0,(t.streak||0)-1)};
+      }else{
+        const newStreak=isStreakAlive(t)?(t.streak||0)+1:1;
+        return{...t,lastCompleted:todayStr(),streak:newStreak};
+      }
+    }else{
+      return{...t,completed:!t.completed};
+    }
+  });
+  saveTasks();render();
 }
-
-function openAdd(prefill) {
-  S.form = {title: prefill||'', domain:'research', priority:'medium', dueDate:'', notes:''};
-  S.editId = null; S.showForm = true; render();
-  setTimeout(() => { const el = document.getElementById('f-title'); if(el) el.focus(); }, 100);
+function deleteTask(id){
+  if(!confirm('Delete this task?'))return;
+  tasks=tasks.filter(t=>t.id!==id);
+  S.commitments=S.commitments.filter(c=>c!==id);
+  saveTasks();savePrefs();render();showToast('Deleted');
 }
-
-function openEdit(id) {
-  const t = tasks.find(x => x.id === id);
-  if (!t) return;
-  S.form = {title:t.title, domain:t.domain, priority:t.priority, dueDate:t.dueDate||'', notes:t.notes||''};
-  S.editId = id; S.showForm = true; render();
-  setTimeout(() => { const el = document.getElementById('f-title'); if(el) el.focus(); }, 100);
+function openAdd(prefill){
+  S.form={title:prefill||'',domain:'research',priority:'medium',dueDate:'',notes:'',recurring:'none'};
+  S.editId=null;S.showForm=true;render();
+  setTimeout(()=>{const el=document.getElementById('f-title');if(el)el.focus();},120);
 }
-
-function closeForm() {
-  S.showForm = false; S.editId = null; render();
+function openEdit(id){
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  S.form={title:t.title,domain:t.domain,priority:t.priority,dueDate:t.dueDate||'',
+    notes:t.notes||'',recurring:t.recurring||'none'};
+  S.editId=id;S.showForm=true;render();
+  setTimeout(()=>{const el=document.getElementById('f-title');if(el)el.focus();},120);
 }
+function closeForm(){S.showForm=false;S.editId=null;render();}
+function setDomainFilter(f){S.domainFilter=f;render();}
 
-/* ===================== VOICE / TTS ===================== */
-let synth = window.speechSynthesis;
-let recognizer = null;
-
-function speak(text) {
-  if (!synth) return;
-  synth.cancel();
-  if (S.speaking) { S.speaking = false; render(); return; }
-  const utt = new SpeechSynthesisUtterance(text);
-  utt.rate = 0.92; utt.pitch = 1; utt.lang = 'en-AU';
-  // prefer Australian or British voice
-  const voices = synth.getVoices();
-  const pref = voices.find(v => v.lang === 'en-AU') ||
-               voices.find(v => v.lang === 'en-GB') ||
-               voices.find(v => v.lang.startsWith('en'));
-  if (pref) utt.voice = pref;
-  utt.onstart = () => { S.speaking = true; render(); };
-  utt.onend = utt.onerror = () => { S.speaking = false; render(); };
-  synth.speak(utt);
-}
-
-function startListening() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert('Voice input not supported in this browser. Use Safari on iOS.'); return; }
-  if (S.listening) { if(recognizer) recognizer.stop(); S.listening = false; render(); return; }
-  recognizer = new SR();
-  recognizer.lang = 'en-AU'; recognizer.interimResults = false;
-  recognizer.onstart = () => { S.listening = true; render(); };
-  recognizer.onresult = (e) => {
-    const t = e.results[0][0].transcript;
-    S.listening = false;
-    openAdd(t);
-  };
-  recognizer.onerror = recognizer.onend = () => { S.listening = false; render(); };
-  recognizer.start();
-}
-
-/* ===================== AI ===================== */
-async function runAI(type) {
-  if (!S.apiKey) {
-    alert('Please add your Anthropic API key in Settings (bottom right).');
-    return;
+/* ============================
+   COMMITMENTS
+   ============================ */
+function toggleCommit(id){
+  const td=todayStr();
+  if(S.commitDate!==td){S.commitments=[];S.commitDate=td;}
+  if(S.commitments.includes(id)){
+    S.commitments=S.commitments.filter(c=>c!==id);
+  }else{
+    if(S.commitments.length>=3){showToast('Max 3 commitments per day');return;}
+    S.commitments.push(id);
   }
-  S.aiLoading = true; S.aiMsg = null; render();
-  const active = tasks.filter(t => !t.completed);
-  const lines = active.length ? active.map(t => {
-    const d = DOMAINS.find(x => x.id === t.domain);
-    const diff = dayDiff(t.dueDate);
-    const ds = diff === null ? 'no due date' : diff < 0 ? `${Math.abs(diff)}d overdue` :
-               diff === 0 ? 'due today' : `due in ${diff}d`;
-    return `[${d?.short}] [${t.priority}] ${t.title} — ${ds}${t.notes ? ' | ' + t.notes : ''}`;
-  }).join('\n') : 'No active tasks yet.';
-
-  const sys = `You are a grounded, direct productivity advisor. Jason is an academic researcher (positive masculinity & gender studies) based in Townsville, Australia. He's active — weights, running, swimming, cycling, yoga, meditation — and recovering from illness, reestablishing daily practice. He also has a partner Olga, young child Tem, a rainforest property on the Atherton Tablelands, and a rental property in Townsville. He values clarity, depth, and honest directness over motivational encouragement. No bullet points. No headers. Thoughtful prose only.`;
-
-  const usr = type === 'daily'
-    ? `Today is ${longDate()}. Jason's active tasks:\n\n${lines}\n\nWrite a daily focus briefing (150–180 words). Name his 2–3 most important tasks for today and why. Acknowledge the full range of his life without being overwhelming.`
-    : `Today is ${longDate()}. Jason's active tasks:\n\n${lines}\n\nWrite a weekly planning reflection (220–260 words). Survey all life domains — what's urgent, what's important-but-not-urgent, what can wait, what's being neglected. Be honest and direct.`;
-
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json','x-api-key': S.apiKey, 'anthropic-version':'2023-06-01'},
-      body: JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:1000,
-        system: sys, messages:[{role:'user',content:usr}]})
-    });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error.message);
-    const text = data.content?.find(b => b.type === 'text')?.text || 'No response.';
-    S.aiMsg = {type, text};
-  } catch(e) {
-    S.aiMsg = {type, text: `Error: ${e.message || 'Connection failed.'}`};
-  }
-  S.aiLoading = false; render();
+  savePrefs();render();
+}
+function getCommitTasks(){
+  const td=todayStr();
+  if(S.commitDate!==td)return[];
+  return S.commitments.map(id=>tasks.find(t=>t.id===id)).filter(Boolean);
 }
 
-/* ===================== HELPERS ===================== */
-const domById  = id => DOMAINS.find(d => d.id === id) || DOMAINS[0];
-const priById  = id => PRIORITIES.find(p => p.id === id) || PRIORITIES[1];
-const esc      = s  => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* ============================
+   TTS
+   ============================ */
+function loadVoices(){if(window.speechSynthesis)ttsVoices=speechSynthesis.getVoices();}
+if(window.speechSynthesis){loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices);}
+function speak(){
+  if(!window.speechSynthesis){showToast('Speech not supported in this browser');return;}
+  if(S.speaking){speechSynthesis.cancel();S.speaking=false;render();return;}
+  if(!currentAiText)return;
+  speechSynthesis.cancel();
+  setTimeout(()=>{
+    const utt=new SpeechSynthesisUtterance(currentAiText);
+    utt.rate=0.9;utt.pitch=1;utt.lang='en-AU';
+    const v=ttsVoices.find(v=>v.lang==='en-AU')||ttsVoices.find(v=>v.lang==='en-GB')||ttsVoices.find(v=>v.lang.startsWith('en'));
+    if(v)utt.voice=v;
+    utt.onstart=()=>{S.speaking=true;render();};
+    utt.onend=()=>{S.speaking=false;render();};
+    utt.onerror=(e)=>{S.speaking=false;render();if(e.error!=='interrupted')showToast('Speech error: '+e.error);};
+    speechSynthesis.speak(utt);
+  },50);
+}
 
-/* ===================== RENDER COMPONENTS ===================== */
-function renderTaskCard(t) {
-  const dom = domById(t.domain);
-  const pri = priById(t.priority);
-  const diff = dayDiff(t.dueDate);
-  const overdue = diff !== null && diff < 0;
-  const isToday = diff === 0;
-  const dueText = diff === null ? '' :
-    overdue ? `↑ ${Math.abs(diff)}d overdue` : isToday ? 'Today' : fmtDate(t.dueDate);
-  const dueClass = overdue ? 'due-overdue' : isToday ? 'due-today' : '';
-  return `
-  <div class="task${t.completed?' done':''}" style="border-left-color:${dom.color}">
-    <div class="check-wrap"><button class="check${t.completed?' done':''}"
-      onclick="toggleDone('${t.id}')">${t.completed?'✓':''}</button></div>
+/* ============================
+   VOICE INPUT
+   ============================ */
+let recognizer=null;
+function startListening(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showToast('Voice input requires Safari on iOS 14.5+');return;}
+  if(S.listening){if(recognizer)recognizer.stop();S.listening=false;render();return;}
+  try{
+    recognizer=new SR();recognizer.lang='en-AU';recognizer.interimResults=false;
+    recognizer.onstart=()=>{S.listening=true;render();};
+    recognizer.onresult=(e)=>{const t=e.results[0][0].transcript;S.listening=false;openAdd(t);};
+    recognizer.onerror=(e)=>{S.listening=false;render();showToast('Voice: '+e.error);};
+    recognizer.onend=()=>{if(S.listening){S.listening=false;render();}};
+    recognizer.start();
+  }catch{S.listening=false;render();showToast('Could not start voice');}
+}
+
+/* ============================
+   API
+   ============================ */
+function validateKey(k){
+  if(!k)return{ok:false,msg:'No key entered'};
+  if(!k.startsWith('sk-ant-'))return{ok:false,msg:'Should start with sk-ant-'};
+  if(k.length<40)return{ok:false,msg:'Key too short — check it copied fully'};
+  return{ok:true,msg:`Key saved (…${k.slice(-4)})`};
+}
+async function callClaude(system,userMsg,maxTokens=1024){
+  const key=S.apiKey.trim();
+  if(!key)throw new Error('No API key. Add yours in Settings.');
+  const v=validateKey(key);
+  if(!v.ok)throw new Error(v.msg);
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTokens,system:system,messages:[{role:'user',content:userMsg}]})
+  });
+  if(!res.ok){
+    let msg=`HTTP ${res.status}`;
+    try{const e=await res.json();const d=e?.error?.message;if(d)msg+=': '+d;
+      if(res.status===401)msg='Invalid API key — check Settings';
+      if(res.status===429)msg='Rate limit — wait a moment and retry';
+      if(res.status===500)msg='Anthropic server error — try again';
+    }catch{}
+    throw new Error(msg);
+  }
+  const data=await res.json();
+  const text=data?.content?.find(b=>b.type==='text')?.text;
+  if(!text)throw new Error('Empty API response');
+  return text;
+}
+
+/* ============================
+   AI BRIEFINGS
+   ============================ */
+async function runAI(type){
+  if(!S.apiKey.trim()){showToast('Add your API key in Settings');S.tab='settings';render();return;}
+  S.aiLoading=true;S.aiMsg=null;currentAiText='';render();
+  const active=tasks.filter(t=>{
+    if(t.recurring&&t.recurring!=='none')return true;
+    return!t.completed;
+  });
+  const lines=active.length?active.map(t=>{
+    const d=DOMAINS.find(x=>x.id===t.domain);
+    const diff=dayDiff(t.dueDate);
+    const ds=diff===null?'no due date':diff<0?`${Math.abs(diff)}d overdue`:diff===0?'due today':`due in ${diff}d`;
+    const streak=getStreak(t);
+    const recurStr=t.recurring!=='none'?` [${t.recurring}, streak:${streak}]`:'';
+    const doneToday=isRecurDoneToday(t)?'[DONE TODAY]':'';
+    return `[${d?.short}][${t.priority}]${recurStr} ${t.title} — ${ds} ${doneToday}${t.notes?' | '+t.notes:''}`;
+  }).join('\n'):'No active tasks yet.';
+
+  const commitTasks=getCommitTasks();
+  const commitStr=commitTasks.length?`\nToday's commitments: ${commitTasks.map(t=>t.title).join(', ')}`:'';
+  const acct=getAccountabilityScore();
+  const acctStr=acct!==null?`\nRecurring habit completion today: ${acct}%`:'';
+
+  const sys=`You are a grounded, direct productivity and accountability advisor. Jason is an academic researcher (positive masculinity & gender studies) in Townsville, Australia. He's active — weights, running, swimming, cycling, yoga, meditation. Recovering from illness, reestablishing daily practice. Partner Olga, child Tem, rainforest property on Atherton Tablelands, rental in Townsville. Values clarity, depth, honest directness. No bullet points. No headers. Thoughtful prose only.`;
+
+  const usr=type==='daily'
+    ?`Today is ${longDate()}.${acctStr}${commitStr}\n\nAll active tasks:\n${lines}\n\nWrite a daily focus briefing (160–190 words). Start with any strong encouragement or honest observation about his habits/streaks. Name his 2–3 most important tasks for today and why. If he has unfulfilled commitments from recent days, name them directly. Be his accountability partner, not just an advisor.`
+    :`Today is ${longDate()}.${acctStr}\n\nAll tasks:\n${lines}\n\nWrite a weekly reflection (230–270 words). Survey all life domains. Call out what's urgent, what's been neglected, and how his recurring habits are tracking. If streaks have broken, name them honestly. End with one specific suggestion for this week.`;
+
+  try{
+    const text=await callClaude(sys,usr);
+    currentAiText=text;S.aiMsg={type,text,isError:false};
+  }catch(e){
+    S.aiMsg={type,text:e.message||'Something went wrong',isError:true};
+  }
+  S.aiLoading=false;render();
+}
+
+/* ============================
+   AI APP REVIEW
+   ============================ */
+async function runAppReview(){
+  if(!S.apiKey.trim()){showToast('Add your API key in Settings first');return;}
+  S.reviewLoading=true;S.reviewResult=null;render();
+  // Compile usage stats
+  const total=tasks.length;
+  const active=tasks.filter(t=>!t.completed).length;
+  const recurring=tasks.filter(t=>t.recurring&&t.recurring!=='none');
+  const domainCounts={};
+  DOMAINS.forEach(d=>{domainCounts[d.id]=tasks.filter(t=>t.domain===d.id).length;});
+  const emptyDomains=DOMAINS.filter(d=>domainCounts[d.id]===0).map(d=>d.label);
+  const acct=getAccountabilityScore();
+  const weekAdh=getWeeklyAdherence();
+  const streakData=recurring.map(t=>`${t.title}: streak ${getStreak(t)}, ${streakBroken(t)?'BROKEN':'active'}`).join('; ');
+  const sys=`You are reviewing a personal task management app called "Field Notes" used by Jason, an academic researcher in Townsville, Australia. He tracks Research, Personal Growth, Health, Creative Writing, Properties/Finances, Family, and Administration. He values accountability, clarity, and directness.`;
+  const usr=`Usage analysis:
+- Total tasks: ${total} (${active} active)
+- Domains with no tasks: ${emptyDomains.join(', ')||'none'}
+- Domain counts: ${DOMAINS.map(d=>`${d.short}: ${domainCounts[d.id]}`).join(', ')}
+- Recurring habits: ${recurring.length}
+- Today's habit completion: ${acct!==null?acct+'%':'no recurring tasks yet'}
+- Weekly adherence estimate: ${weekAdh!==null?weekAdh+'%':'n/a'}
+- Streak data: ${streakData||'none yet'}
+
+Based on this usage data, suggest 4–5 specific, actionable improvements to how this app works for Jason. Focus on: what features are missing based on usage patterns, what accountability mechanisms could be stronger, what domains look neglected, and any workflow improvements. Number each suggestion. Be specific and honest.`;
+  try{
+    const text=await callClaude(sys,usr,1200);
+    S.reviewResult={text,isError:false};
+  }catch(e){
+    S.reviewResult={text:e.message,isError:true};
+  }
+  S.reviewLoading=false;render();
+}
+
+/* ============================
+   SETTINGS OPS
+   ============================ */
+function saveKey(){
+  const k=(document.getElementById('s-key')?.value||S.settingsKey).trim();
+  S.apiKey=k;S.settingsKey=k;
+  localStorage.setItem(KEY_API,k);
+  showToast(k?'API key saved':'Key cleared');render();
+}
+async function testApiKey(){
+  const k=(document.getElementById('s-key')?.value||'').trim();
+  if(!k){S.testResult={ok:false,msg:'Enter a key first'};render();return;}
+  S.testResult={ok:null,msg:'Testing…'};render();
+  try{
+    const prev=S.apiKey;S.apiKey=k;
+    await callClaude('Reply with one word: OK','Say OK');
+    S.apiKey=k;S.settingsKey=k;localStorage.setItem(KEY_API,k);
+    S.testResult={ok:true,msg:'✓ Connected — key works and has been saved'};
+  }catch(e){
+    S.testResult={ok:false,msg:'✗ '+e.message};
+  }
+  render();
+}
+function toggleTheme(){S.darkMode=!S.darkMode;applyTheme();savePrefs();render();}
+
+/* ============================
+   TOAST
+   ============================ */
+let toastTimer;
+function showToast(msg){
+  const el=document.getElementById('toast');if(!el)return;
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+/* ============================
+   HELPERS
+   ============================ */
+const domById=id=>DOMAINS.find(d=>d.id===id)||DOMAINS[0];
+const priById=id=>PRIORITIES.find(p=>p.id===id)||PRIORITIES[1];
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ============================
+   TASK CARD
+   ============================ */
+function renderTaskCard(t){
+  const dom=domById(t.domain);const pri=priById(t.priority);
+  const isRecur=t.recurring&&t.recurring!=='none';
+  const doneToday=isRecur?isRecurDoneToday(t):t.completed;
+  const diff=dayDiff(t.dueDate);
+  const overdue=diff!==null&&diff<0;const isToday=diff===0;
+  const dueText=diff===null?'':overdue?`↑ ${Math.abs(diff)}d overdue`:isToday?'Today':fmtDate(t.dueDate);
+  const dueClass=overdue?'due-overdue':isToday?'due-today':'';
+  const streak=getStreak(t);
+  const broken=streakBroken(t);
+  const isCommitted=S.commitments.includes(t.id)&&S.commitDate===todayStr();
+  const cardClass=doneToday?(!isRecur?'done':'done-today'):'';
+  return`
+  <div class="task ${cardClass}" style="border-left-color:${dom.color}${isCommitted?';box-shadow:0 0 0 2px '+dom.color+'44':''}">
+    <div class="check-wrap">
+      <button class="check${doneToday?' active':''}" onclick="toggleTask('${t.id}')">${doneToday?'✓':''}</button>
+    </div>
     <div class="task-body">
-      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-        <span class="task-title${t.completed?' done':''}">${esc(t.title)}</span>
+      <div class="task-title-row">
+        <span class="task-title${doneToday&&!isRecur?' done':''}">${esc(t.title)}</span>
         <span class="pri-dot" style="background:${pri.dot}"></span>
+        ${isCommitted?`<span style="font-size:10px;color:${dom.color}">★</span>`:''}
       </div>
-      ${t.notes ? `<div class="task-notes">${esc(t.notes)}</div>` : ''}
+      ${t.notes?`<div class="task-notes">${esc(t.notes)}</div>`:''}
       <div class="task-meta">
-        <span class="domain-pill" style="background:${dom.color}22;color:${dom.color}">${dom.short}</span>
-        ${dueText ? `<span class="due-label ${dueClass}">${dueText}</span>` : ''}
+        <span class="domain-pill" style="background:${dom.color}18;color:${dom.color}">${dom.short}</span>
+        ${dueText?`<span class="due-label ${dueClass}">${dueText}</span>`:''}
+        ${isRecur?`<span class="recurring-label">${t.recurring}</span>`:''}
+        ${isRecur&&streak>0?`<span class="streak-badge">🔥 ${streak}</span>`:''}
+        ${isRecur&&broken?`<span class="streak-dead">⚠ streak broken</span>`:''}
       </div>
     </div>
     <button class="task-edit" onclick="openEdit('${t.id}')">⋮</button>
   </div>`;
 }
 
-function sectionLabel(text, count) {
-  return `<div class="section-label">
-    <span class="sl-text">${text}</span>
-    ${count !== undefined ? `<span class="sl-count">(${count})</span>` : ''}
-    <div class="sl-line"></div>
-  </div>`;
+function sLabel(text,count){
+  return`<div class="section-label"><span class="sl-text">${text}</span>${count!==undefined?`<span class="sl-count">(${count})</span>`:''}<div class="sl-line"></div></div>`;
 }
 
-function renderAiPanel() {
-  if (S.aiLoading) return `
-    <div class="ai-loading" style="padding:12px 16px 8px">
-      <div class="pulse"></div><span>Thinking...</span>
-    </div>`;
-  if (!S.aiMsg) return '';
-  const typeLabel = S.aiMsg.type === 'daily' ? 'Daily Focus' : 'Weekly Review';
-  return `<div class="ai-panel" style="margin-top:12px">
-    <div class="ai-panel-top">
-      <span class="ai-type">${typeLabel}</span>
-      <div class="ai-actions">
-        <button class="speak-btn${S.speaking?' speaking':''}"
-          onclick="speak(${JSON.stringify(S.aiMsg.text)})">
-          ${S.speaking ? '⏹ Stop' : '▶ Listen'}
-        </button>
-        <button class="ai-close" onclick="S.aiMsg=null;render()">×</button>
+/* ============================
+   AI ZONE
+   ============================ */
+function renderAiZone(){
+  let html='';
+  if(S.aiLoading) return`<div style="padding:10px 14px 0"><div class="ai-loading"><div class="pulse"></div><span>Thinking…</span></div></div>`;
+  if(S.aiMsg){
+    const label=S.aiMsg.type==='daily'?'Daily Focus':'Weekly Review';
+    html+=`<div style="padding:10px 14px 0"><div class="ai-panel">
+      <div class="ai-panel-top">
+        <span class="ai-type">${label}</span>
+        <div class="ai-actions">
+          ${!S.aiMsg.isError?`<button class="speak-btn${S.speaking?' active':''}" onclick="speak()">${S.speaking?'⏹ Stop':'▶ Listen'}</button>`:''}
+          <button class="ai-close" onclick="S.aiMsg=null;currentAiText='';if(window.speechSynthesis)speechSynthesis.cancel();S.speaking=false;render()">×</button>
+        </div>
       </div>
-    </div>
-    <div class="ai-text">${esc(S.aiMsg.text).replace(/\n/g,'<br>')}</div>
-  </div>`;
-}
-
-/* ===================== TAB VIEWS ===================== */
-function renderToday() {
-  const active = tasks.filter(t => !t.completed);
-  const todayOver = active.filter(t => { const d=dayDiff(t.dueDate); return d!==null && d<=0; })
-    .sort((a,b) => (dayDiff(a.dueDate)||0)-(dayDiff(b.dueDate)||0));
-  const undated = active.filter(t => !t.dueDate);
-  const total = active.length;
-  const done = tasks.filter(t=>t.completed).length;
-
-  let html = `
-  <div class="stats">
-    <div class="stat"><div class="stat-n" style="color:var(--gold)">${total}</div><div class="stat-l">Active</div></div>
-    <div class="stat"><div class="stat-n" style="color:var(--red)">${todayOver.length}</div><div class="stat-l">Today</div></div>
-    <div class="stat"><div class="stat-n" style="color:var(--green)">${done}</div><div class="stat-l">Done</div></div>
-  </div>`;
-  if (todayOver.length) { html += sectionLabel('Today & Overdue', todayOver.length); html += todayOver.map(renderTaskCard).join(''); }
-  if (undated.length) { html += sectionLabel('Undated', undated.length); html += undated.map(renderTaskCard).join(''); }
-  if (!todayOver.length && !undated.length) html += `<div class="empty"><div class="empty-icon">◌</div><div class="empty-text">Nothing due today.<br>Tap + to add a task.</div></div>`;
-  return html;
-}
-
-function renderWeek() {
-  const active = tasks.filter(t=>!t.completed);
-  const over  = active.filter(t=>{ const d=dayDiff(t.dueDate); return d!==null && d<0; });
-  const tod   = active.filter(t=>dayDiff(t.dueDate)===0);
-  const week  = active.filter(t=>{ const d=dayDiff(t.dueDate); return d!==null && d>0 && d<=7; });
-  const later = active.filter(t=>{ const d=dayDiff(t.dueDate); return d!==null && d>7; });
-  const und   = active.filter(t=>!t.dueDate);
-  let html = '';
-  if (over.length)  { html += sectionLabel('Overdue', over.length);    html += over.map(renderTaskCard).join(''); }
-  if (tod.length)   { html += sectionLabel('Today', tod.length);        html += tod.map(renderTaskCard).join(''); }
-  if (week.length)  { html += sectionLabel('This Week', week.length);   html += week.map(renderTaskCard).join(''); }
-  if (later.length) { html += sectionLabel('Later', later.length);      html += later.map(renderTaskCard).join(''); }
-  if (und.length)   { html += sectionLabel('Undated', und.length);      html += und.map(renderTaskCard).join(''); }
-  if (!active.length) html += `<div class="empty"><div class="empty-icon">◌</div><div class="empty-text">No active tasks yet.</div></div>`;
-  return html;
-}
-
-function renderAll() {
-  let filtered = tasks.filter(t=>!t.completed);
-  if (S.domainFilter !== 'all') filtered = filtered.filter(t => t.domain === S.domainFilter);
-  const done = tasks.filter(t=>t.completed);
-  let html = `<div class="domain-filters">
-    <button class="df-btn${S.domainFilter==='all'?' active':''}" onclick="setDomainFilter('all')">All</button>
-    ${DOMAINS.map(d=>`<button class="df-btn${S.domainFilter===d.id?' active':''}"
-      onclick="setDomainFilter('${d.id}')"
-      style="${S.domainFilter===d.id?`color:${d.color};border-color:${d.color}55`:''}">${d.short}</button>`).join('')}
-  </div>`;
-  if (filtered.length) html += filtered.map(renderTaskCard).join('');
-  else html += `<div class="empty"><div class="empty-icon">◌</div><div class="empty-text">No tasks here yet.</div></div>`;
-  if (done.length && S.domainFilter === 'all') {
-    html += `<div class="toggle-row" onclick="S.showCompleted=!S.showCompleted;render()">
-      <span class="toggle-label">Completed (${done.length})</span>
-      <span style="color:var(--muted);font-size:12px">${S.showCompleted?'▲ hide':'▼ show'}</span>
-    </div>`;
-    if (S.showCompleted) html += done.map(renderTaskCard).join('');
+      ${S.aiMsg.isError?`<div class="ai-error">⚠ ${esc(S.aiMsg.text)}</div>`:`<div class="ai-text">${esc(S.aiMsg.text).replace(/\n\n/g,'</p><p style="margin-top:0.9em">').replace(/\n/g,'<br>')}</div>`}
+    </div></div>`;
+  }
+  // Commitments banner
+  const commits=getCommitTasks();
+  if(commits.length){
+    html+=`<div style="padding:0 14px"><div class="commit-banner">
+      <div class="commit-title">★ Today's Commitments</div>
+      ${commits.map(t=>`<div class="commit-task"><span class="commit-dot"></span>${esc(t.title)}</div>`).join('')}
+    </div></div>`;
   }
   return html;
 }
 
-function renderSettings() {
-  const hasKey = !!S.apiKey;
-  return `
+/* ============================
+   TODAY TAB
+   ============================ */
+function renderToday(){
+  const active=tasks.filter(t=>!t.completed||(t.recurring&&t.recurring!=='none'));
+  const recurTasks=tasks.filter(t=>t.recurring&&t.recurring!=='none');
+  const nonRecur=tasks.filter(t=>(!t.recurring||t.recurring==='none')&&!t.completed);
+  const overdue=nonRecur.filter(t=>{const d=dayDiff(t.dueDate);return d!==null&&d<0;}).sort((a,b)=>(dayDiff(a.dueDate)||0)-(dayDiff(b.dueDate)||0));
+  const dueToday=nonRecur.filter(t=>dayDiff(t.dueDate)===0);
+  const undated=nonRecur.filter(t=>!t.dueDate);
+  const acct=getAccountabilityScore();
+  const done=tasks.filter(t=>t.completed&&(!t.recurring||t.recurring==='none')).length;
+  const missed=getMissedYesterday();
+
+  let html=`<div class="stats">
+    <div class="stat"><div class="stat-n" style="color:var(--gold)">${nonRecur.length}</div><div class="stat-l">Active</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--red)">${overdue.length+dueToday.length}</div><div class="stat-l">Due</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--green)">${done}</div><div class="stat-l">Done</div></div>
+    <div class="stat"><div class="stat-n" style="color:${acct===100?'var(--green)':acct!==null&&acct>0?'var(--gold)':'var(--red)'}">${acct!==null?acct+'%':'—'}</div><div class="stat-l">Habits</div></div>
+  </div>`;
+
+  // Missed yesterday warning
+  if(missed.length){
+    html+=`<div class="missed-banner" style="margin-bottom:10px">
+      <div class="missed-title">⚠ Streak at risk</div>
+      ${missed.map(t=>`<div class="missed-item">↑ ${esc(t.title)} — complete today to restore</div>`).join('')}
+    </div>`;
+  }
+
+  // Recurring habits
+  if(recurTasks.length){
+    html+=sLabel('Daily Habits',recurTasks.length);
+    html+=recurTasks.map(renderTaskCard).join('');
+  }
+
+  if(overdue.length){html+=sLabel('Overdue',overdue.length);html+=overdue.map(renderTaskCard).join('');}
+  if(dueToday.length){html+=sLabel('Due Today',dueToday.length);html+=dueToday.map(renderTaskCard).join('');}
+  if(undated.length){html+=sLabel('Other Tasks',undated.length);html+=undated.map(renderTaskCard).join('');}
+  if(!recurTasks.length&&!overdue.length&&!dueToday.length&&!undated.length)
+    html+=`<div class="empty"><div class="empty-icon">◌</div><div class="empty-text">Nothing here.<br>Tap + to add tasks.</div></div>`;
+
+  // Commit prompt (if no commitments yet today)
+  if(getCommitTasks().length===0&&(nonRecur.length>0)){
+    html+=`<div style="margin-top:16px;padding:12px 14px;background:var(--surface);border-radius:10px;border:1px solid var(--border2)">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:7px">Commit to 3 tasks today</div>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.5">Tap ⋮ on any task then use the commit option, or long-press a task title to commit to it.</div>
+    </div>`;
+  }
+  return html;
+}
+
+/* ============================
+   WEEK TAB
+   ============================ */
+function renderWeek(){
+  const active=tasks.filter(t=>(!t.completed)||(t.recurring&&t.recurring!=='none'));
+  const over=active.filter(t=>{const d=dayDiff(t.dueDate);return d!==null&&d<0&&(!t.recurring||t.recurring==='none');});
+  const tod=active.filter(t=>dayDiff(t.dueDate)===0&&(!t.recurring||t.recurring==='none'));
+  const week=active.filter(t=>{const d=dayDiff(t.dueDate);return d!==null&&d>0&&d<=7;});
+  const later=active.filter(t=>{const d=dayDiff(t.dueDate);return d!==null&&d>7;});
+  const und=active.filter(t=>!t.dueDate&&(!t.recurring||t.recurring==='none'));
+  const recur=tasks.filter(t=>t.recurring&&t.recurring!=='none');
+  let html='';
+  const weekAdh=getWeeklyAdherence();
+  if(weekAdh!==null){
+    html+=`<div class="acct-bar" style="margin-top:2px">
+      <div class="acct-row"><span class="acct-label">Weekly habit adherence</span><span class="acct-pct">${weekAdh}%</span></div>
+      <div class="acct-track"><div class="acct-fill" style="width:${weekAdh}%;background:${weekAdh>=75?'var(--green)':weekAdh>=40?'var(--gold)':'var(--red)'}"></div></div>
+    </div>`;
+  }
+  if(recur.length){html+=sLabel('Recurring Habits',recur.length);html+=recur.map(renderTaskCard).join('');}
+  if(over.length){html+=sLabel('Overdue',over.length);html+=over.map(renderTaskCard).join('');}
+  if(tod.length){html+=sLabel('Today',tod.length);html+=tod.map(renderTaskCard).join('');}
+  if(week.length){html+=sLabel('This Week',week.length);html+=week.map(renderTaskCard).join('');}
+  if(later.length){html+=sLabel('Later',later.length);html+=later.map(renderTaskCard).join('');}
+  if(und.length){html+=sLabel('Undated',und.length);html+=und.map(renderTaskCard).join('');}
+  if(!active.length)html+=`<div class="empty"><div class="empty-icon">◌</div><div class="empty-text">No tasks yet.</div></div>`;
+  return html;
+}
+
+/* ============================
+   ALL TAB
+   ============================ */
+function renderAll(){
+  let filtered=tasks.filter(t=>!t.completed||(t.recurring&&t.recurring!=='none'));
+  if(S.domainFilter!=='all')filtered=filtered.filter(t=>t.domain===S.domainFilter);
+  const done=tasks.filter(t=>t.completed&&(!t.recurring||t.recurring==='none'));
+  let html=`<div class="domain-filters">
+    <button class="df-btn${S.domainFilter==='all'?' active':''}" onclick="setDomainFilter('all')">All</button>
+    ${DOMAINS.map(d=>`<button class="df-btn${S.domainFilter===d.id?' active':''}" onclick="setDomainFilter('${d.id}')"
+      style="${S.domainFilter===d.id?`color:${d.color};border-color:${d.color}55`:''}">${d.short}</button>`).join('')}
+  </div>`;
+  if(filtered.length)html+=filtered.map(renderTaskCard).join('');
+  else html+=`<div class="empty"><div class="empty-icon">◌</div><div class="empty-text">No tasks here.</div></div>`;
+  if(done.length&&S.domainFilter==='all'){
+    html+=`<div class="toggle-row" onclick="S.showCompleted=!S.showCompleted;render()">
+      <span class="toggle-label">Completed (${done.length})</span>
+      <span style="color:var(--dim);font-size:12px">${S.showCompleted?'▲ hide':'▼ show'}</span>
+    </div>`;
+    if(S.showCompleted)html+=done.map(renderTaskCard).join('');
+  }
+  return html;
+}
+
+/* ============================
+   SETTINGS TAB
+   ============================ */
+function renderSettings(){
+  const hasKey=!!S.apiKey.trim();
+  const kv=validateKey(S.settingsKey);
+  const tc=S.testResult?S.testResult.ok===null?'key-warn':S.testResult.ok?'key-ok':'key-bad':'';
+  const rc=S.reviewResult?S.reviewResult.isError?'key-bad':'':'';
+  return`
   <div class="settings-section">
-    <div class="settings-title">AI Assistant</div>
-    <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:14px">
-      The AI briefings use the Anthropic API. You need your own API key from
-      <a href="https://console.anthropic.com" target="_blank" style="color:var(--gold)">console.anthropic.com</a>
-      — usage for daily briefings costs just a few cents/month.
+    <div class="settings-title">Appearance</div>
+    <div class="settings-row">
+      <div><div class="settings-label">Dark Mode</div><div class="settings-sub">Light theme is easier to read outdoors</div></div>
+      <label class="theme-toggle" onclick="toggleTheme()">
+        <input type="checkbox" ${S.darkMode?'checked':''} style="display:none">
+        <div class="toggle-track"></div><div class="toggle-thumb"></div>
+      </label>
     </div>
-    <div class="field">
-      <label>Anthropic API Key</label>
-      <input type="password" id="s-key" class="settings-input" 
-        placeholder="sk-ant-..." 
-        value="${esc(S.settingsKey)}"
-        oninput="S.settingsKey=this.value">
-    </div>
-    <div class="key-status ${hasKey?'ok':'missing'}">
-      ${hasKey ? '✓ API key saved — AI features active' : '✗ No key saved — AI features disabled'}
-    </div>
-    <button class="settings-save" onclick="saveApiKey(S.settingsKey);render()">Save Key</button>
   </div>
 
   <div class="settings-section">
-    <div class="settings-title">About</div>
+    <div class="settings-title">AI Assistant</div>
+    <div class="settings-note">AI briefings use the Anthropic API. Get a free key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. Daily use costs a few cents/month.</div>
+    <div class="field" style="margin-bottom:0">
+      <label>Anthropic API Key</label>
+      <div class="key-input-wrap">
+        <input id="s-key" class="key-input" type="${S.showKey?'text':'password'}"
+          placeholder="sk-ant-api03-…" autocomplete="off" autocorrect="off" spellcheck="false"
+          value="${esc(S.settingsKey)}" oninput="S.settingsKey=this.value.trim()">
+        <button class="key-toggle" onclick="S.showKey=!S.showKey;render()">${S.showKey?'🙈':'👁'}</button>
+      </div>
+    </div>
+    ${S.settingsKey?`<div class="key-status ${kv.ok?'key-ok':'key-bad'}">${kv.msg}</div>`:''}
+    <button class="btn-full" onclick="saveKey()">Save Key</button>
+    <button class="btn-outline" onclick="testApiKey()">Test Connection</button>
+    ${S.testResult?`<div class="test-result ${tc}">${esc(S.testResult.msg)}</div>`:''}
+    <div style="margin-top:6px;font-size:12px;color:var(--muted)">Current status: ${hasKey?`✓ Key saved (…${S.apiKey.slice(-4)})`:'✗ No key saved'}</div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">App Review</div>
+    <div class="settings-note">Ask Claude to analyse your task patterns and suggest improvements to this app. You can bring those suggestions back to your Claude.ai chat to get the code updated.</div>
+    <button class="btn-outline" ${S.reviewLoading?'disabled':''} onclick="runAppReview()">
+      ${S.reviewLoading?'Analysing…':'◈ Request App Review'}
+    </button>
+    ${S.reviewResult?`<div class="review-output ${rc}">
+      ${S.reviewResult.isError?`<span style="color:var(--red)">⚠ ${esc(S.reviewResult.text)}</span>`:`<p style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:10px">Suggestions from Claude</p>${esc(S.reviewResult.text).replace(/\n\n/g,'</p><p style="margin-top:10px">').replace(/\n/g,'<br>')}`}
+    </div>`:''}
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Data</div>
     <div class="settings-row">
-      <div><div class="settings-label">Field Notes</div>
-      <div class="settings-sub">Personal assistant for Jason</div></div>
+      <div><div class="settings-label">Tasks saved</div><div class="settings-sub">Stored on this device only</div></div>
+      <div style="font-size:15px;color:var(--gold);font-weight:500">${tasks.length}</div>
     </div>
     <div class="settings-row">
-      <div><div class="settings-label">Tasks saved</div>
-      <div class="settings-sub">Stored locally on this device</div></div>
-      <div style="font-size:14px;color:var(--gold)">${tasks.length}</div>
+      <div><div class="settings-label">App version</div><div class="settings-sub">Field Notes ${APP_VER}</div></div>
     </div>
-    <div class="settings-row" style="cursor:pointer" onclick="if(confirm('Clear ALL tasks? This cannot be undone.')){tasks=[];saveTasks();render();}">
-      <div><div class="settings-label" style="color:var(--red)">Clear all tasks</div>
-      <div class="settings-sub">Permanently delete everything</div></div>
+    <div class="settings-row" style="cursor:pointer"
+      onclick="if(confirm('Delete ALL tasks? Cannot be undone.')){tasks=[];S.commitments=[];S.commitDate='';saveTasks();savePrefs();showToast('All tasks cleared');render();}">
+      <div><div class="settings-label" style="color:var(--red)">Clear all tasks</div><div class="settings-sub">Cannot be undone</div></div>
+      <span style="color:var(--red);font-size:20px">›</span>
     </div>
   </div>`;
 }
 
-function renderForm() {
-  const isEdit = !!S.editId;
-  const f = S.form;
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  return `
+/* ============================
+   FORM
+   ============================ */
+function renderForm(){
+  const isEdit=!!S.editId;const f=S.form;
+  const hasSR=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  // Commit option for existing tasks
+  const isCommitted=isEdit&&S.commitments.includes(S.editId)&&S.commitDate===todayStr();
+  const canCommit=isEdit&&S.commitments.length<3||isCommitted;
+  return`
   <div class="overlay" onclick="handleOverlay(event)">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <div class="sheet-inner">
-        <div class="sheet-title">${isEdit ? 'Edit Task' : 'New Task'}</div>
-        ${!isEdit && SR ? `
-        <div class="voice-row">
+        <div class="sheet-title">${isEdit?'Edit Task':'New Task'}</div>
+        ${!isEdit&&hasSR?`<div class="voice-row">
           <button class="voice-btn${S.listening?' listening':''}" onclick="startListening()">🎙</button>
-          <span class="voice-hint">${S.listening ? 'Listening… tap to stop' : 'Tap to speak your task'}</span>
-        </div>` : ''}
+          <span class="voice-hint">${S.listening?'Listening… tap to stop':'Tap to speak your task'}</span>
+        </div>`:''}
         <div class="field">
           <label>Task</label>
-          <input type="text" id="f-title" autocomplete="off"
-            value="${esc(f.title)}" placeholder="What needs doing?"
-            oninput="S.form.title=this.value"
+          <input type="text" id="f-title" autocomplete="off" autocorrect="on" value="${esc(f.title)}"
+            placeholder="What needs doing?" oninput="S.form.title=this.value"
             onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();${isEdit?'updateTask':'addTask'}();}">
         </div>
-        <div class="row">
+        <div class="row2">
           <div class="field">
             <label>Domain</label>
             <select onchange="S.form.domain=this.value">
@@ -612,79 +978,85 @@ function renderForm() {
             </select>
           </div>
         </div>
-        <div class="field">
-          <label>Due Date</label>
-          <input type="date" value="${f.dueDate}" onchange="S.form.dueDate=this.value">
+        <div class="row2">
+          <div class="field">
+            <label>Repeats</label>
+            <select onchange="S.form.recurring=this.value">
+              ${RECUR_OPTS.map(r=>`<option value="${r.id}"${f.recurring===r.id?' selected':''}>${r.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Due Date</label>
+            <input type="date" value="${esc(f.dueDate)}" onchange="S.form.dueDate=this.value">
+          </div>
         </div>
         <div class="field">
           <label>Notes</label>
-          <textarea placeholder="Context, sub-tasks, links…" oninput="S.form.notes=this.value">${esc(f.notes)}</textarea>
+          <textarea placeholder="Context, sub-tasks…" oninput="S.form.notes=this.value">${esc(f.notes)}</textarea>
         </div>
+        ${isEdit?`<button style="width:100%;padding:11px;margin-bottom:6px;background:none;
+          color:${isCommitted?'var(--red)':'var(--gold)'};border:1.5px solid ${isCommitted?'rgba(196,64,64,0.3)':'rgba(184,146,58,0.3)'};
+          border-radius:10px;font-family:DM Sans,sans-serif;font-size:13px;cursor:pointer;"
+          onclick="toggleCommit('${S.editId}');closeForm()">
+          ${isCommitted?'★ Remove from today\'s commitments':'★ Add to today\'s commitments'}
+        </button>`:''}
         <div class="form-actions">
           <button class="btn-cancel" onclick="closeForm()">Cancel</button>
-          <button class="btn-primary" onclick="${isEdit?'updateTask':'addTask'}()">
-            ${isEdit ? 'Save Changes' : 'Add Task'}
-          </button>
+          <button class="btn-primary" onclick="${isEdit?'updateTask':'addTask'}()">${isEdit?'Save':'Add Task'}</button>
         </div>
+        ${isEdit?`<button class="btn-danger" onclick="deleteTask('${S.editId}')">Delete Task</button>`:''}
       </div>
     </div>
   </div>`;
 }
+function handleOverlay(e){if(e.target.classList.contains('overlay'))closeForm();}
 
-function handleOverlay(e) { if(e.target.classList.contains('overlay')) closeForm(); }
-function setDomainFilter(f) { S.domainFilter = f; render(); }
-
-/* ===================== MAIN RENDER ===================== */
-function render() {
-  const navItems = [
-    {id:'today', icon:'◈', label:'Today'},
-    {id:'week',  icon:'◎', label:'Week'},
-    {id:'all',   icon:'≡', label:'All'},
-    {id:'settings', icon:'⚙', label:'Settings'},
+/* ============================
+   MAIN RENDER
+   ============================ */
+function render(){
+  const navItems=[
+    {id:'today',icon:'◈',label:'Today'},
+    {id:'week', icon:'◎',label:'Week'},
+    {id:'all',  icon:'≡',label:'All'},
+    {id:'settings',icon:'⚙',label:'Settings'},
   ];
+  const showAiBar=S.tab==='today'||S.tab==='week';
+  const showFab=S.tab!=='settings';
+  const tabContent={today:renderToday,week:renderWeek,all:renderAll,settings:renderSettings}[S.tab]?.();
+  const acct=getAccountabilityScore();
+  const recurCount=tasks.filter(t=>t.recurring&&t.recurring!=='none').length;
+  const streakTotal=tasks.filter(t=>t.recurring&&t.recurring!=='none').reduce((s,t)=>s+getStreak(t),0);
 
-  const tabContent = S.tab === 'today'    ? renderToday()
-                   : S.tab === 'week'     ? renderWeek()
-                   : S.tab === 'all'      ? renderAll()
-                   : renderSettings();
-
-  const showAiBar = S.tab === 'today' || S.tab === 'week';
-  const showFab   = S.tab !== 'settings';
-
-  document.getElementById('app').innerHTML = `
+  document.getElementById('app').innerHTML=`
     <div class="header">
       <div class="header-title">Field Notes</div>
-      <div class="header-date">${headerDate()}</div>
+      <div class="header-right">
+        <div class="header-date">${headerDate()}</div>
+        ${recurCount?`<div class="header-streak">🔥 ${streakTotal} streak pts</div>`:''}
+      </div>
     </div>
-
-    ${showAiBar ? `
-    <div class="ai-bar">
+    ${showAiBar?`<div class="ai-bar">
       <button class="ai-btn" onclick="runAI('daily')" ${S.aiLoading?'disabled':''}>◈ Daily Focus</button>
       <button class="ai-btn" onclick="runAI('weekly')" ${S.aiLoading?'disabled':''}>◎ Weekly Review</button>
-    </div>` : ''}
-
+    </div>`:''}
     <div class="scroll">
-      ${showAiBar && (S.aiLoading || S.aiMsg) ? `<div style="padding:8px 16px 0">${renderAiPanel()}</div>` : ''}
+      ${showAiBar?renderAiZone():''}
       <div class="content">${tabContent}</div>
     </div>
-
     <div class="bottom-nav">
-      ${navItems.map(n => `
-        <button class="nav-btn${S.tab===n.id?' active':''}" onclick="S.tab='${n.id}';render()">
-          <span class="nav-icon">${n.icon}</span>
-          <span class="nav-label">${n.label}</span>
-        </button>`).join('')}
+      ${navItems.map(n=>`<button class="nav-btn${S.tab===n.id?' active':''}" onclick="S.tab='${n.id}';render()">
+        <span class="nav-icon">${n.icon}</span><span class="nav-label">${n.label}</span>
+      </button>`).join('')}
     </div>
-
-    ${showFab ? `<button class="fab" onclick="openAdd()">+</button>` : ''}
-    ${S.showForm ? renderForm() : ''}
-  `;
+    ${showFab?`<button class="fab" onclick="openAdd()">+</button>`:''}
+    ${S.showForm?renderForm():''}`;
 }
 
-/* ===================== INIT ===================== */
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+/* ============================
+   INIT
+   ============================ */
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 loadData();
 render();
 </script>
